@@ -82,6 +82,7 @@ function canOpenObservationStage(example){
 }
 function resolveAddress(address){
   if(!address)return 'home';
+  if(address==='completion/example')return address;
   if(address==='finals'||address.startsWith('finals/'))return readFinalsAddress(address)?.address??'finals';
   if(workspaceDraftKind(address))return address;
   if(address===personalLabResume||readResumeChapter(address))return address;
@@ -536,7 +537,7 @@ function render(detail,courseOptions){
       $('[data-review-origin]').addEventListener('click',()=>navigate(review?.origin??'completion'));
     }else{
       const origin=review?.origin??address;
-      completionCleanup=mountCompletion(content,{toast,courseDemo,onCourseReport,onUseModel:openModelInWorkshop,
+      completionCleanup=mountCompletion(content,{toast,courseDemo,onCourseReport,onUseModel:openModelInWorkshop,showExample:address==='completion/example',
         initial:review?.doc??(courseDemo?studyDrafts.get(courseDemo)??restored?.payload?.doc:null),
         resume:review,draftPanel,onCourseSnapshot,onReview:snapshot=>navigate(saveCompletionReview(snapshot,origin))});
       if(review)finishCompletionReview(review);
@@ -1054,7 +1055,27 @@ for(const type of ['course-experiment-visited','course-experiment-engaged']){
   if(type==='course-experiment-engaged')rememberLearningActivity('experiment',returnAddress??courseAddress(chapterId,experimentId));
  });
 }
+function showSiteInfo(){
+  const id=document.querySelector('meta[name="visual-workshop-build"]')?.content;
+  const live=/^[0-9a-f]{40}$/.test(id??'');
+  const repo='https://github.com/ZaneCalove/Visual-space';
+  const pages='https://zanecalove.github.io/Visual-space/';
+  const original='https://visual-workshop.supermaple9.chatgpt.site/';
+  const onPages=location.hostname==='zanecalove.github.io';
+  const target=onPages?original:pages;
+  const route=/^(?:home|start|lab|builder|intersection|workshop|course|finals|completion|learn|progress)(?:\/[a-z0-9-]+){0,4}$/.test(activeAddress)&&!/(?:project|draft|resume|review)/.test(activeAddress)?activeAddress:'home';
+  const current=onPages?'GitHub Pages':location.hostname==='visual-workshop.supermaple9.chatgpt.site'?'视界工坊原站':'本地或其他部署';
+  const link=(href,label)=>`<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  showModal(`<section class="vw-about"><h2 class="modal-title">关于视界工坊</h2>
+    <p>转动立体看三视图，或从两幅投影推回可能的形体。通过割补和剖切，观察每一条线是怎么形成的。</p>
+    <div class="vw-about-details"><span>当前站点　<strong>${current}</strong></span>
+    <span>网站版本　${live?link(repo+'/commit/'+id,id.slice(0,8)):'本地预览'}</span></div>
+    <p>两个网址使用同一份网站内容。学习记录、模型和草稿保存在各自浏览器里。换站前，请在「我的进步」导出整站备份，再到另一站恢复。</p>
+    <div class="vw-about-links">${link(target+'#'+route,onPages?'在原站打开':'在 GitHub Pages 打开')}${link(repo,'查看项目')}${link(repo+'/issues/new/choose','反馈问题或建议')}</div>
+    <p class="vw-about-note">反馈内容会公开。请遮住姓名、学号和课程资料中的隐私信息。</p></section>`);
+}
 const actions={
+ 'site-info':showSiteInfo,
  'workshop-model':()=>openModelInWorkshop(model),
  'contour-model':()=>{
    workshopHandoff={model,unit:model.mmPerUnit,tool:'views',states:{views:{mode:'contour',controls:{contour:{shape:'current'}}}}};

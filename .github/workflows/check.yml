@@ -1,4 +1,4 @@
-name: Verify Visual Workshop
+name: 检查与双站发布
 on:
   push:
     branches: [main]
@@ -6,8 +6,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: visual-space-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   verify:
+    name: 检查、测试与打包
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,3 +26,56 @@ jobs:
         run: node scripts/check-pages.mjs
       - name: 运行所有测试
         run: node scripts/test.mjs
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.25.0
+      - name: 安装锁定的打包工具
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: 从同一份源码生成两站文件
+        run: |
+          node scripts/package-web.mjs
+          node scripts/make-release.mjs
+      - name: 上传经过检查的 Pages 文件
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'ZaneCalove/Visual-space'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages-output
+
+  publish:
+    name: 发布 GitHub Pages
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'ZaneCalove/Visual-space'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 核对最新主分支，避免重跑旧任务导致回退
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  compare:
+    name: 校验 Pages 与视界工坊原站
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 对比提交编号、发布包和站点文件
+        run: node scripts/verify-live.mjs --all --wait

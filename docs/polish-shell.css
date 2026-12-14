@@ -139,6 +139,16 @@ body { background: var(--vw-canvas); color: var(--vw-ink); }
 #app .topbar .top-right a { text-underline-offset: .2em; }
 #app .topbar .icon-button { width: 31px; height: 31px; border-radius: 8px; color: var(--vw-accent-deep); background: var(--vw-soft); }
 #app footer { padding: 1.25rem var(--vw-gutter); border-color: var(--vw-border); background: #edf2fa; font-size: .8125rem; }
+#app .vw-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; color:#455871; font-size:.9375rem; }
+#app .vw-footer span { margin:0; }
+#app .vw-footer button { color:#1c4fa5; font-size:.95rem; border:0; box-shadow:none; padding:.45rem .15rem; background:none; min-height:38px; }
+#app .vw-footer button:hover { text-decoration:underline; }
+#modal .vw-about { font-size:1rem; line-height:1.75; color:#344662; }
+#modal .vw-about-details { display:flex; flex-wrap:wrap; gap:.5rem 2rem; padding:1rem; background:#f2f6fe; border-radius:14px; }
+#modal .vw-about a { color:#174fba; text-decoration:underline; text-underline-offset:3px; }
+#modal .vw-about-links { display:flex; flex-wrap:wrap; gap:.6rem 1.35rem; font-weight:600; }
+#modal .vw-about-note { margin:1.1rem 0 0; font-size:.93rem; color:#566781; }
+@media print { #app .vw-footer { display:none; } }
 
 @media (min-width: 1200px) {
   :root { --studio-header-height: 0px; }

@@ -38,7 +38,7 @@ function courseReportRows(doc,candidate,busy){
  ];
 }
 export function mountCompletion(root,{
- toast,onUseModel,initial=null,onStateChange=null,courseDemo=null,onCourseReport=null,onCourseSnapshot=null,onReview=null,resume=null,draftPanel=null,
+ toast,onUseModel,initial=null,onStateChange=null,courseDemo=null,onCourseReport=null,onCourseSnapshot=null,onReview=null,resume=null,draftPanel=null,showExample=false,
 }){
  const demo=courseCompletion(courseDemo);
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];let doc=newCompletion(),library=[],history=[],future=[],selected=null,pending=[],hover=null,gesture=null,candidates=null,candidateIndex=0,viewer=null,candidateGeometry=null,worker=null,requestId=0,revision=0,busy=false,disposed=false,paintFrame=null,saveTimer=null,answerVisible=false,missing=null,solidCleanup=null,solidModel=null;
@@ -72,6 +72,7 @@ export function mountCompletion(root,{
   sheet.setAttribute('aria-label','从一张题图生成立体');
   $('.complete-setup').before(sheet);
   mountCompletionSheet(sheet,{
+   showExample,
    signal:abort.signal,
    onUse(next,inferred,index,action,resolution){
     replaceDoc(next);

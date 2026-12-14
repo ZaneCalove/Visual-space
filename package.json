@@ -11,7 +11,9 @@
     "dev": "node scripts/preview.mjs",
     "check": "node scripts/check-pages.mjs",
     "test": "node scripts/test.mjs",
-    "pack:web": "node scripts/package-web.mjs"
+    "pack:web": "node scripts/package-web.mjs",
+    "release": "node scripts/package-web.mjs && node scripts/make-release.mjs",
+    "verify:live": "node scripts/verify-live.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

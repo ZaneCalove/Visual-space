@@ -159,7 +159,7 @@ function thumbnail(source,{box,mask},key,index){
   return figure;
 }
 
-export function mountCompletionSheet(host,{onUse,signal}){
+export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
   host.innerHTML=sheetMarkup();
   const get=selector=>host.querySelector(selector);
   const all=selector=>[...host.querySelectorAll(selector)];
@@ -434,4 +434,5 @@ export function mountCompletionSheet(host,{onUse,signal}){
     }catch(error){showError(error.message);}
   });
   signal.addEventListener('abort',close,{once:true});
+  if(showExample)open();
 }
