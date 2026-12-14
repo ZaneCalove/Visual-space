@@ -2,6 +2,8 @@
 
 中文工程制图互动实验室。给出两幅视图，尝试还原空间形体，再用投影验证自己的推断。
 
+**[打开视界工坊](https://zanecalove.github.io/Visual-space/)**　·　[两视图生成立体](https://zanecalove.github.io/Visual-space/#completion)　·　[投影实验室](https://zanecalove.github.io/Visual-space/#lab)　·　[期末备考](https://zanecalove.github.io/Visual-space/#finals)
+
 ![阶梯体和第一角投影三视图](./preview.svg)
 
 ## 从一张图开始
@@ -23,9 +25,9 @@
 
 本项目的 `docs/` 已经是可运行的静态网站。部署无需构建、密钥或专用后端。前端的三维库、计算脚本和课件图解均随项目提供。课程资料中的外部参考链接需要联网。
 
-1. 将仓库上传到 GitHub。建议仓库名为 `visual-workshop`。完整源码文件较多，建议用 Git 或 GitHub Desktop。已初始化的本地仓库可使用 [Add Local Repository](https://docs.github.com/en/desktop/adding-and-cloning-repositories/adding-a-repository-from-your-local-computer-to-github-desktop) 打开。发布前自行选择仓库可见性。
+1. 本仓库已使用 `main` 分支的 `/docs` 目录发布网站。若要部署自己的副本，请先将完整源码上传到自己的仓库，并更新本文开头的链接。
 2. 登录 GitHub 后确认仓库根目录能看到 `docs/index.html`。进入 **Settings → Pages**，选择 **Deploy from a branch**，分支选 `main`，文件夹选 `/docs`，点击 **Save**。如果分支名不同，选择实际提交的分支。GitHub Free 账户使用 Pages 时需要公开仓库，其他计划参见 [官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。
-3. 等待发布完成，访问 Pages 显示的网址。个人项目站点的默认地址通常形如 `https://用户名.github.io/visual-workshop/`。在末尾加 `#completion` 即可直达两视图补全。
+3. 等待发布完成，访问 Pages 显示的网址。当前项目的网址为 [https://zanecalove.github.io/Visual-space/](https://zanecalove.github.io/Visual-space/)，请保留路径中的大写 V。在末尾加 `#completion` 即可直达两视图补全。
 4. 后续将修改推送到同一分支，Pages 会根据所选目录重新发布。其他站点和这个仓库独立维护。
 
 **只有源代码 ZIP 时**，先解压并进入含 `docs` 和 `package.json` 的目录。创建同名空仓库后，把下面的 `YOUR_ACCOUNT` 换成自己的账号。已有本地 Git 仓库及首次提交时，仅需最后两行。若已有名为 `origin` 的远程仓库，先用 `git remote -v` 核对地址。
