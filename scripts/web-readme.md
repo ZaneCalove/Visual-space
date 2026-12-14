@@ -8,7 +8,9 @@
 
 打开网站，进入「两视图补全」，点「试用示例图」。拖动立体，选择「转到这个方向」，把立体上每一级台阶和第三视图里的轮廓对应起来。也可以换成自己的两视图截图。两幅轮廓可能对应多个立体，内部孔槽和虚线要结合题图核对。
 
-## 发布到 GitHub Pages
+## 将这个独立副本发布到 GitHub Pages
+
+以下步骤用于自己的静态副本。原项目使用 [GitHub Actions 双站发布](https://github.com/ZaneCalove/Visual-space/blob/main/bridge/README.md)。独立上传的副本需要自行更新。
 
 1. 在空仓库的根目录上传 `docs` 文件夹、`README.md` 和 `preview.svg`，保持 `docs/index.html` 这个路径。如果拿到的是 ZIP，请先解压。
 2. 在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，分支选 `main`，目录选 `/docs`，保存。如果仓库默认分支名不同，选择实际上传的分支。

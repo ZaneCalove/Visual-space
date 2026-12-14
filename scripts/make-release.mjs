@@ -7,6 +7,8 @@ import { parseManifest, checkPacket } from '../bridge/mirror.mjs';
 export async function publishTree({source,target,revision,sequence}) {
   if (!/^[0-9a-f]{40}$/.test(revision) || !Number.isSafeInteger(sequence) || sequence<=0)
     throw new Error('需要有效的提交编号和发布顺序');
+  await mkdir(target,{recursive:true});
+  if ((await readdir(target)).length) throw new Error('发布目录已有内容。请移出旧构建后重试。');
   const root=join(target,'r',revision);
   const entries=await readdir(source,{recursive:true,withFileTypes:true});
   if (entries.some(e=>!e.isFile() && !e.isDirectory())) throw new Error('不接受软链接或设备文件');

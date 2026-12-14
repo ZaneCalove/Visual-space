@@ -11,7 +11,6 @@ const mime = {
   html:'text/html', css:'text/css', js:'text/javascript', txt:'text/plain',
   svg:'image/svg+xml', png:'image/png', webp:'image/webp', jpg:'image/jpeg', woff2:'font/woff2'
 };
-const encoder = new TextEncoder();
 const text = bytes => new TextDecoder('utf-8',{fatal:true}).decode(bytes);
 const fileType = name => mime[name.slice(name.lastIndexOf('.')+1)];
 function validName(name) {
@@ -55,9 +54,9 @@ async function download(fetcher,file,limit,ms) {
   const timer = setTimeout(()=>controller.abort(),ms);
   try {
     const r=await fetcher(origin+file,{
-      redirect:'error',signal:controller.signal,headers:{'Accept':'*/*','Cache-Control':'no-cache'}
+      redirect:'manual',signal:controller.signal,headers:{'Accept':'*/*','Cache-Control':'no-cache'}
     });
-    requireValid(r.status===200 && r.body && Number(r.headers.get('content-length')||0)<=limit,'release not available');
+    requireValid(r.status===200 && r.body && Number(r.headers.get('content-length')||0)<=limit,'release response '+r.status);
     const reader=r.body.getReader();
     const parts=[];
     let length=0;

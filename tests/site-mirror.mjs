@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createMirror,parseManifest,checkPacket } from '../bridge/mirror.mjs';
+import { previousAssets } from '../scripts/retain-release.mjs';
 
 const source='https://zanecalove.github.io/Visual-space/';
 const host='https://workshop.example/';
@@ -35,7 +36,7 @@ let live=build(1);
 const fetcher=async(url,options)=>{
   reads++;
   assert(url.startsWith(source) && !url.includes('private'));
-  assert.equal(options.redirect,'error');
+  assert.equal(options.redirect,'manual');
   assert.deepEqual(Object.keys(options.headers).sort(),['Accept','Cache-Control']);
   if (!live) return new Response('temporary failure',{status:502});
   if (url.startsWith(source+'release.json?period=')) return Response.json(live.release);
@@ -77,11 +78,14 @@ try{
   live.packet[0]^=1;
   time+=70000;
   assert.equal((await info()).revision,first.revision);
+  const redirected=createMirror(demo,{fetcher:async()=>Response.redirect('https://example.org/',302),now:()=>time});
+  const blocked=await redirected.fetch(new Request(host+'release.json'),{RELEASES:bucket});
+  assert.equal((await blocked.json()).revision,first.revision);
   live=null;
   time+=70000;
   worker=fresh();
   assert.equal((await info()).revision,first.revision);
-  assert.equal(warnings.length,2);
+  assert.equal(warnings.length,3);
 }finally{console.warn=originalWarn;}
 live=build(2);
 time+=70000;
@@ -102,4 +106,22 @@ for(let n=3;n<=8;n++){
 assert.equal(state.size,11);
 assert.equal((await call(asset(first.revision,'app.js'))).status,404);
 assert.equal((await call(asset(build(4).release.revision,'app.js'))).status,200);
+// Retain only immutable old files. The current HTML and release manifest stay authoritative.
+const pinnedFetch=async (url,options)=>{
+  assert.equal(options.redirect,'error');
+  if(url===source+'release.json?previous='+build(9).release.revision)return Response.json(live.release);
+  assert.equal(url,source+'sync/'+live.release.revision+'.bin');
+  return new Response(live.packet);
+};
+const saved=await previousAssets(build(9).release,pinnedFetch);
+assert.equal(saved.size,Object.keys(live.files).length);
+assert(!saved.has('index.html') && !saved.has('release.json'));
+assert(saved.get('sync/'+live.release.revision+'.bin').equals(live.packet));
+for(const [name,contents] of Object.entries(live.files)) {
+  if(name!=='index.html') assert.equal(saved.get(asset(live.release.revision,name)).toString(),contents);
+}
+assert.equal((await previousAssets(live.release,async()=>Response.json(live.release))).size,0);
+live.packet[0]^=1;
+await assert.rejects(previousAssets(build(9).release,pinnedFetch),/checksum/);
+await assert.rejects(previousAssets(build(9).release,async()=>new Response('x'.repeat(65537))),/超出/);
 console.log('通过正常同步、损坏包、服务中断、版本回退、路径限制、私有信息隔离和旧版缓存测试。');

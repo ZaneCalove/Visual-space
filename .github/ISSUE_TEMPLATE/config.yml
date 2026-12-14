@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 图解上手指南
+    url: https://github.com/ZaneCalove/Visual-space/blob/main/handbook/START.md
+    about: 先看台阶座、圆柱截交线和学习数据迁移的操作方法。
+  - name: 可导入的题图与模型
+    url: https://github.com/ZaneCalove/Visual-space/tree/main/examples
+    about: 用三组公开线稿和两个模型复现问题，不必分享私人作业。

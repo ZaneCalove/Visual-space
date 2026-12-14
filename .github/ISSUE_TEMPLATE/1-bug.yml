@@ -1,0 +1,49 @@
+name: 网站故障
+description: 页面打不开、模型无法操作、识图异常或数据恢复出现问题
+title: "【故障】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢你帮忙定位问题。这里是公开页面，请使用示例材料复现，移除姓名、学号等个人信息。请勿附上个人备份、未公开课件、访问凭证或安全漏洞的利用细节。
+  - type: dropdown
+    id: site
+    attributes:
+      label: 使用哪个入口
+      options:
+        - GitHub Pages
+        - 视界工坊原站
+        - 两站都会出现
+        - 本地预览或独立副本
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 模块和版本
+      description: 网站底部的「关于与反馈」中可查看版本。网页无法打开时可只写模块。
+      placeholder: "例如 两视图补全，网址结尾 #completion/example"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备和浏览器
+      placeholder: "例如 Windows 11 上的 Edge，或 iPhone 上的 Safari"
+  - type: textarea
+    id: steps
+    attributes:
+      label: 做了哪些操作
+      placeholder: |
+        1. 打开两视图补全
+        2. 选择「试用示例图」
+        3. 点击「转到这个方向」
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际现象与预期
+      description: 如果提供截图，请先遮住私人信息和课程原件。
+    validations:
+      required: true

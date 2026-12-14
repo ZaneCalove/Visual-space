@@ -1,77 +1,78 @@
 # 视界工坊 · Visual Workshop
 
-中文工程制图互动实验室。给出两幅视图，尝试还原空间形体，再用投影验证自己的推断。
+[![双站发布状态](https://github.com/ZaneCalove/Visual-space/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/ZaneCalove/Visual-space/actions/workflows/check.yml)　**[打开学习网站](https://zanecalove.github.io/Visual-space/)**　·　[原站入口](https://visual-workshop.supermaple9.chatgpt.site/)　·　[图解上手指南](./handbook/START.md)　·　[反馈与勘误](https://github.com/ZaneCalove/Visual-space/issues/new/choose)
 
-**[打开视界工坊](https://zanecalove.github.io/Visual-space/)**　·　[两视图生成立体](https://zanecalove.github.io/Visual-space/#completion)　·　[投影实验室](https://zanecalove.github.io/Visual-space/#lab)　·　[期末备考](https://zanecalove.github.io/Visual-space/#finals)
+**视界工坊**是一间中文工程制图互动实验室。你可以转动一个立体，观察同一条棱在三幅图里的位置，也可以上传两幅已知视图，反过来推测立体，检查自己画的第三视图。
 
-![阶梯体和第一角投影三视图](./preview.svg)
+[![从后向前升高的阶梯体。右侧为第一角投影下的主视图、俯视图和左视图。点击进入投影实验室。](./preview.svg)](https://zanecalove.github.io/Visual-space/#lab)
 
-## 从一张图开始
+## 第一次来，试试这个台阶座
 
-打开「两视图补全」，点击「试用示例图」。先根据两张图猜一猜俯视轮廓，再拖动模型看高低台阶，点击「转到这个方向」核对。切换不同方案，观察同一组外轮廓为什么可能产生不同的第三视图。
+**[直接打开两视图示例](https://zanecalove.github.io/Visual-space/#completion/example)**　·　[在原站打开同一示例](https://visual-workshop.supermaple9.chatgpt.site/#completion/example)　·　[下载示例材料](./examples/)
 
-上传自己的题图时，尽量使用正拍、白底、闭合轮廓的 PNG、JPG 或 WebP。用「调整识别区域」避开文字和尺寸线。程序按外形估计比例并用网格近似曲面，内部孔槽、细线和不可见棱线仍需对照原图判断。适用于学习与图形验证，制造用图纸需独立校核。
+已知主视图和左视图，高台在俯视图的左上角还是左下角？先猜一次，再拖动立体，点「转到这个方向」看俯视图。切换「完整包络」和其他方案，看看哪些棱线跟着变了。
 
-| 想做什么 | 打开哪个模块 | 网址末尾 |
+<details>
+<summary>展开看图解，弄清高台为什么在左后方</summary>
+
+![主视图限定左右，左视图限定前后，蓝橙区域交叠形成左后角的高台](./handbook/two-views.svg)
+
+主视图确定高台在左侧。采用第一角投影时，左视图的左端和俯视图的上端都代表后方。把这两个条件叠起来，「完整包络」的高台就落在俯视图左上角。想看 45° 辅助线怎么用，可以跟着[图解指南](./handbook/START.md)走一遍。
+
+</details>
+
+自己上传题图时，选一张包含两幅视图的 PNG、JPG 或 WebP，尽量正拍、白底、闭合轮廓。用「调整识别区域」排除题号和尺寸线。**两视图的外轮廓通常无法唯一确定立体**，孔槽、虚线和细小曲面还要结合原题核对。结果用于学习和验证空间关系，制造用图纸需独立校核。
+
+## 按学习目标找工具
+
+| 我想弄清楚 | 可以动手试的操作 | 入口 |
 | --- | --- | --- |
-| 弄清长对正、高平齐、宽相等和 OX 轴 | 三视图入门、投影实验室 | `#start`、`#lab` |
-| 从一张题图生成候选立体并补第三视图 | 两视图补全 | `#completion` |
-| 调整方块高度、进行不规则割补 | 模型定制 | `#builder` |
-| 观察切平面、曲面交线及可见性 | 截交线、相贯线 | `#workshop/contour`、`#intersection` |
-| 读知识点、按课件章节看图解 | 课程讲义、期末备考 | `#course`、`#finals` |
-| 恢复工程、导出学习数据 | 我的工程、我的进步 | `#projects`、`#progress` |
+| 怎样对齐三幅图 | 对照 OX 轴，跟踪一个点和一条棱，理解长对正、高平齐、宽相等 | [三视图入门](https://zanecalove.github.io/Visual-space/#start) · [投影实验室](https://zanecalove.github.io/Visual-space/#lab) |
+| 已知两幅图，第三幅怎么画 | 上传或绘制两幅视图，比较候选立体，继续割补 | [两视图补全](https://zanecalove.github.io/Visual-space/#completion) |
+| 改变立体后，哪几条线会动 | 增减方块、调整高度、局部切除材料，再检查投影 | [模型定制](https://zanecalove.github.io/Visual-space/#builder) · [制图工具](https://zanecalove.github.io/Visual-space/#workshop) |
+| 平面切圆柱和两曲面相交有什么不同 | 移动切平面，再对照两个实体的交线和可见部分 | [截交线](https://zanecalove.github.io/Visual-space/#workshop/contour) · [相贯线](https://zanecalove.github.io/Visual-space/#intersection) |
+| 怎么把书上的概念和图形联系起来 | 从知识点跳到演示，按章节复习，观察斜切碰到顶面的变化 | [课程讲义](https://zanecalove.github.io/Visual-space/#course) · [期末备考](https://zanecalove.github.io/Visual-space/#finals) · [圆柱截交线](https://zanecalove.github.io/Visual-space/#finals/ch3/cylinder-section) |
+| 怎样接着上次学 | 重新打开工程，查看进度，导出或恢复备份 | [我的工程](https://zanecalove.github.io/Visual-space/#projects) · [我的进步](https://zanecalove.github.io/Visual-space/#progress) |
 
-## 发布到 GitHub Pages
+## 两个网址，怎样更新？
 
-本项目的 `docs/` 已经是可运行的静态网站。部署无需构建、密钥或专用后端。前端的三维库、计算脚本和课件图解均随项目提供。课程资料中的外部参考链接需要联网。
+本仓库的 `main` 分支维护一份网站源码。推送后，GitHub Actions 检查和打包网站，发布到 GitHub Pages。原站读取并校验同一份发布包，再切换版本。流程最后会从两个真实网址读取文件，逐一对照。
 
-1. 本仓库已使用 `main` 分支的 `/docs` 目录发布网站。若要部署自己的副本，请先将完整源码上传到自己的仓库，并更新本文开头的链接。
-2. 登录 GitHub 后确认仓库根目录能看到 `docs/index.html`。进入 **Settings → Pages**，选择 **Deploy from a branch**，分支选 `main`，文件夹选 `/docs`，点击 **Save**。如果分支名不同，选择实际提交的分支。GitHub Free 账户使用 Pages 时需要公开仓库，其他计划参见 [官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。
-3. 等待发布完成，访问 Pages 显示的网址。当前项目的网址为 [https://zanecalove.github.io/Visual-space/](https://zanecalove.github.io/Visual-space/)，请保留路径中的大写 V。在末尾加 `#completion` 即可直达两视图补全。
-4. 后续将修改推送到同一分支，Pages 会根据所选目录重新发布。其他站点和这个仓库独立维护。
+- 在网站底部点「关于与反馈」，可以查看版本、打开同一学习模块的另一个网址或报告问题。发布需要一些时间，已打开的页面保存后刷新即可。
+- **个人学习记录、工程和草稿保存在各自网址的浏览器存储中。** 换站或换设备时，先在「我的进步」导出整站备份，再到目标站恢复。请把个人备份、作业照片和未公开课件留在自己的设备上。
+- [查看发布记录](https://github.com/ZaneCalove/Visual-space/actions/workflows/check.yml) · [了解同步、校验与恢复](./bridge/README.md) · [查看更新日志](./CHANGELOG.md)
 
-**只有源代码 ZIP 时**，先解压并进入含 `docs` 和 `package.json` 的目录。创建同名空仓库后，把下面的 `YOUR_ACCOUNT` 换成自己的账号。已有本地 Git 仓库及首次提交时，仅需最后两行。若已有名为 `origin` 的远程仓库，先用 `git remote -v` 核对地址。
+## 在自己的电脑上运行
 
-```sh
-git init -b main
-git add .
-git commit -m "导入视界工坊"
-git remote add origin https://github.com/YOUR_ACCOUNT/visual-workshop.git
-git push -u origin main
-```
-
-## 本地运行与测试
-
-推荐 Node.js 24。预览、检查和测试只使用 Node.js 内置模块与仓库自带文件，不需要安装依赖。
+推荐 Node.js 24。预览和测试可直接用仓库里的文件运行。
 
 ```sh
+git clone https://github.com/ZaneCalove/Visual-space.git
+cd Visual-space
 node scripts/preview.mjs
 ```
 
-访问 [本地演示站](http://127.0.0.1:4173/visual-workshop/)。这个预览路径模拟仓库子目录。按 Ctrl+C 停止服务。直接双击 HTML 可能使浏览器拦截 ES 模块和 Worker。如果电脑只有 Python 3，可运行 `python -m http.server 4173 --bind 127.0.0.1 --directory docs`，访问 [本地根目录](http://127.0.0.1:4173/)。
+打开 [本地预览](http://127.0.0.1:4173/visual-workshop/)。按 Ctrl+C 停止。请通过本地服务打开页面，以便浏览器加载 JavaScript 模块和后台计算脚本。
 
 ```sh
 node scripts/check-pages.mjs
 node scripts/test.mjs
 ```
 
-第一条检查脚本语法、文件名大小写、子目录引用和第三方许可。第二条逐组运行测试，覆盖投影几何、单图识别、割补、曲线、制图、课程和数据恢复。GitHub Actions 的 `check.yml` 在主分支推送或拉取请求时运行检查，Pages 使用上面设置的分支发布。
+第一条命令检查文件引用、语法和第三方许可。第二条运行投影、图像识别、建模、课程联动、备份与发布测试。需要修改代码或生成独立静态版时，请看[贡献指南](./CONTRIBUTING.md)。
 
-### 可选的网页上传版
+## 仓库导览
 
-[GitHub 网页单次上传有文件数量限制](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository)。若希望把网站打包成少量文件再上传，可用 pnpm 安装锁定的 esbuild，然后执行以下命令。这一步只在重新生成网页上传版时需要。
+| 目录 | 用途 |
+| --- | --- |
+| [docs/](./docs/) | 可运行的网站源码，包括界面、三维渲染、几何计算和课程内容 |
+| [handbook/](./handbook/START.md) · [examples/](./examples/) | 中文图解和可以导入网站的示例文件 |
+| [tests/](./tests/) | 面向真实学习操作的回归测试和几何样例 |
+| [scripts/](./scripts/) · [.github/workflows/](./.github/workflows/) | 本地预览、检查、打包、部署和线上验证 |
+| [bridge/](./bridge/) | 原站读取、验证和缓存公开发布包的服务代码 |
 
-```sh
-pnpm install --frozen-lockfile --ignore-scripts
-node scripts/package-web.mjs
-node scripts/preview.mjs --web
-```
+欢迎[报告故障、指出制图错误或提出建议](https://github.com/ZaneCalove/Visual-space/issues/new/choose)。图形有疑问时，说明观察方向和具体哪条线最有帮助。提交前请遮住姓名、学号等个人信息。
 
-预览地址为 [本地网页上传版](http://127.0.0.1:4174/visual-workshop/)。用浏览器上传 `web-upload` 里的 `docs` 文件夹、`README.md` 和 `preview.svg`，保留文件夹结构。若需要重新打包，先将上次生成的 `web-upload` 移出项目。源代码版与网页上传版选择其一即可。
+## 内容与许可
 
-## 项目与数据
-
-- `docs/` 里是可直接阅读和修改的 HTML、CSS、JavaScript 模块。页面采用哈希路由，浏览器按相对路径加载模块。编辑时保留大小写和相对路径，Worker 用 `new URL(..., import.meta.url)` 定位。
-- `tests/` 包含自动化测试和演示输入。这里没有个人学习记录、原始 PPT 或作业附件。站点保留备考讲解、案例、原课件名称和页码索引，公开发布后访客可以阅读。
-- 学习记录、草稿与工程主要保存在浏览器本地。换网址前，先到旧站「我的进步」点击「导出整站备份」。在新站同一位置点「恢复整站备份」，预览后选择恢复内容。重要工程可单独导出。请勿把个人备份提交到仓库。
-- `docs/vendor/` 保留 [Three.js 和相关加载器、控制器](./docs/vendor/LICENSE-three.txt) 及 [csg.js](./docs/vendor/LICENSE-csg.txt) 的 MIT 许可。项目其他内容未在本次打包时额外指定开源许可证。
+仓库包含教学讲解、图解、课件名称和页码索引。原始 PPT、个人学习记录与作业附件未收录。前端保留 [Three.js 及相关组件的许可](./docs/vendor/LICENSE-three.txt) 和 [csg.js 的许可](./docs/vendor/LICENSE-csg.txt)。仓库其他代码和教学内容尚未指定统一的开源许可证。

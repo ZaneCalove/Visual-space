@@ -99,8 +99,8 @@ function paper(width,height){
 }
 
 // The example passes through the exact same pixel recognition as an upload.
-function exampleSheet(){
-  const canvas=paper(780,330);
+export function exampleSheet(createPaper=paper){
+  const canvas=createPaper(780,330);
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='white';
   ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -115,11 +115,13 @@ function exampleSheet(){
     for(const point of points.slice(1))ctx.lineTo(...point);
     ctx.closePath();
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(points[0][0],158);
-    ctx.lineTo(points[2][0],158);
-    ctx.stroke();
   }
+  // The raised block meets the left side flush. Only the FRONT projection
+  // shows an internal horizontal edge where the raised block meets the base.
+  ctx.beginPath();
+  ctx.moveTo(48,158);
+  ctx.lineTo(191,158);
+  ctx.stroke();
   return canvas;
 }
 

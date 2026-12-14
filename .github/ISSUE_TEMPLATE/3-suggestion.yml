@@ -1,0 +1,27 @@
+name: 学习与功能建议
+description: 对讲解方式、交互操作、示例材料或设备适配提出建议
+title: "【建议】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        反馈会公开。请使用自绘或公开示例，避免放入个人信息、作业原件和备份文件。
+  - type: textarea
+    id: need
+    attributes:
+      label: 想解决的学习困难
+      placeholder: "例如 对照俯视图和左视图时，我常把前后方向看反。"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你希望网站怎样帮忙
+      placeholder: "例如 点一下同一个顶点，让两个视图同时标亮它的投影。"
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: 怎样判断这个改动有帮助
+      description: 可以描述一个上课、看图、操作模型或复习的具体场景。

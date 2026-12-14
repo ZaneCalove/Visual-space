@@ -1,0 +1,39 @@
+name: 工程制图勘误
+description: 投影方向、虚实线、截交线、相贯线、课程讲解或示例有疑问
+title: "【勘误】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎说明你看到的差异。尽量使用网站自带的模型、题图或自绘简图，避免上传学校课件原件、含姓名的作业或个人备份。
+  - type: input
+    id: where
+    attributes:
+      label: 模块、知识点或示例
+      placeholder: "例如 期末备考 → 圆柱截交线 → 斜切碰到顶面"
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: 观察方向与操作条件
+      description: 可写出已知视图、视线方向、切平面位置或模型名称。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 哪一处值得核对
+      placeholder: "例如 从左侧看，高台和底座共面，图上却多出一段横线。"
+    validations:
+      required: true
+  - type: textarea
+    id: expectation
+    attributes:
+      label: 你的判断或参考依据
+      description: 如果还不能确定，写下卡住的那一步也可以。
+  - type: input
+    id: version
+    attributes:
+      label: 站点与版本
+      description: 见网页底部「关于与反馈」。

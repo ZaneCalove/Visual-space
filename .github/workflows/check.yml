@@ -35,6 +35,9 @@ jobs:
         run: |
           node scripts/package-web.mjs
           node scripts/make-release.mjs
+      - name: 为尚未刷新的页面保留上一版资源
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'ZaneCalove/Visual-space'
+        run: node scripts/retain-release.mjs
       - name: 上传经过检查的 Pages 文件
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'ZaneCalove/Visual-space'
         uses: actions/upload-pages-artifact@v4

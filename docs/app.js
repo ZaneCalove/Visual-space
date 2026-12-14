@@ -977,7 +977,7 @@ function renderHome(){
  <div class="site-home-grid">
    <section class="site-task"><h2>课程与备考</h2><p>从开槽体入门，或按自己的课件和例题复习制图方法。</p><a href="#course">浏览课程讲义</a><a href="#finals">进入期末备考</a><a href="#lab">转动立体看三视图</a></section>
    <section class="site-task"><h2>继续上次操作</h2>${recent}<a href="#projects">打开我的工程</a><a href="#progress">查看学习进度</a></section>
-   <section class="site-task"><h2>带模型或题图开始</h2><p>选择原型、上传网格，或者用已有的两幅视图补齐第三幅。</p><div><button type="button" data-action="upload">上传模型</button><a href="#builder">新建模型</a><a href="#completion">导入或绘制题图</a></div></section>
+   <section class="site-task"><h2>带模型或题图开始</h2><p>选择原型、上传网格，或者用已有的两幅视图补齐第三幅。</p><div><button type="button" data-action="upload">上传模型</button><a href="#builder">新建模型</a><a href="#completion">导入或绘制题图</a><a href="#completion/example">试用两视图示例</a></div></section>
  </div>
  <section class="site-home-labs"><h2>几何实验</h2><div><a href="#workshop/contour"><strong>截交线</strong><span>移动切平面，观察截面变化</span></a><a href="#intersection"><strong>相贯线</strong><span>调整两个立体，观察共有的曲线</span></a><a href="#workshop"><strong>工程制图工具</strong><span>剖切、建模、展开、标注和出图</span></a></div></section>`;
  showLastDrawing();
@@ -1071,7 +1071,7 @@ function showSiteInfo(){
     <div class="vw-about-details"><span>当前站点　<strong>${current}</strong></span>
     <span>网站版本　${live?link(repo+'/commit/'+id,id.slice(0,8)):'本地预览'}</span></div>
     <p>两个网址使用同一份网站内容。学习记录、模型和草稿保存在各自浏览器里。换站前，请在「我的进步」导出整站备份，再到另一站恢复。</p>
-    <div class="vw-about-links">${link(target+'#'+route,onPages?'在原站打开':'在 GitHub Pages 打开')}${link(repo,'查看项目')}${link(repo+'/issues/new/choose','反馈问题或建议')}</div>
+    <div class="vw-about-links">${link(target+'#'+route,onPages?'在原站打开':'在 GitHub Pages 打开')}${link(repo+'/blob/main/handbook/START.md','图解上手指南')}${link(repo+'/tree/main/examples','下载示例材料')}${link(repo,'查看项目')}${link(repo+'/issues/new/choose','反馈问题或建议')}</div>
     <p class="vw-about-note">反馈内容会公开。请遮住姓名、学号和课程资料中的隐私信息。</p></section>`);
 }
 const actions={

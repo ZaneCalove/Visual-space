@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 560" width="1050" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">台阶座的主视图、左视图和俯视图</title>
+  <desc id="desc">蓝色竖带在左，橙色横带在上。完整包络高台的俯视投影在左后角。</desc>
+  <rect width="1050" height="560" rx="18" fill="#f4f8ff"/>
+  <g font-family="system-ui,Microsoft YaHei,sans-serif" fill="#112744">
+    <g stroke-width="1.7" stroke-dasharray="6 5" fill="none">
+      <path stroke="#3b75d1" d="M82 226V504M192 226V504M332 226V504"/>
+      <path stroke="#8794af" d="M82 42H614M82 130H614M82 226H614" opacity=".58"/>
+      <path stroke="#c37d30" d="M414 226V304H332M514 226V404H332M614 226V504H332"/>
+      <path stroke="#708499" d="M383 273L632 522"/>
+    </g>
+    <g font-size="20" font-weight="600">
+      <text x="176" y="30">主视图</text><text x="480" y="30">左视图</text><text x="174" y="540">俯视图</text>
+    </g>
+    <g stroke="#142d4d" stroke-width="3.5" stroke-linejoin="round">
+      <path fill="#fff" d="M82 42H192V130H332V226H82Z"/>
+      <path fill="#cee2ff" d="M82 42H192V130H82Z"/>
+      <path fill="#fff" stroke="none" d="M414 42H514V130H614V226H414Z"/>
+      <path fill="#ffdeaf" stroke="none" d="M414 42H514V130H414Z"/>
+      <path fill="none" d="M414 42H514V130H614V226H414Z"/>
+      <path fill="white" stroke="none" d="M82 304H332V504H82Z"/>
+      <path d="M82 304H192V504H82Z" fill="#cee2ff" stroke="none"/>
+      <path d="M82 304H332V404H82Z" fill="#ffdeaf" stroke="none"/>
+      <path d="M82 304H192V404H82Z" fill="#97ded6"/>
+      <path fill="none" d="M82 304H332V504H82Z"/>
+    </g>
+    <g font-size="19" text-anchor="middle">
+      <text x="137" y="94" fill="#164890">左侧</text><text x="464" y="94" fill="#8b4606">后侧</text>
+      <text x="137" y="360" fill="#104c46" font-weight="700">高台</text>
+      <text x="50" y="312">后</text><text x="50" y="510">前</text>
+      <text x="414" y="257">后</text><text x="614" y="257">前</text><text x="509" y="436">45°</text>
+    </g>
+    <rect x="683" y="42" width="337" height="462" rx="20" fill="#fff" stroke="#d8e2f0"/>
+    <g transform="translate(711 97)">
+      <text font-size="25" font-weight="650">从两幅图找到高台</text>
+      <g font-size="20"><rect y="43" width="17" height="17" rx="3" fill="#80acee"/><text x="29" y="59">主视图限定左右</text>
+      <rect y="144" width="17" height="17" rx="3" fill="#f0b460"/><text x="29" y="160">左视图限定前后</text>
+      <rect y="248" width="17" height="17" rx="3" fill="#52b6aa"/><text x="29" y="264">两块范围重叠</text></g>
+      <g font-size="17" fill="#435b77">
+      <text y="94">竖直向下引线，保持长对正。</text>
+      <text y="195">经 45° 转向，保持宽相等。</text>
+      <text y="300">完整包络保留左后角的高台。</text>
+      <text y="362" fill="#145c5e">左视图的左端对应俯视图上方。</text>
+      </g>
+    </g>
+  </g>
+</svg>

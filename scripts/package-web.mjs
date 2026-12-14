@@ -1,4 +1,4 @@
-// 生成单次可用 GitHub 网页上传的发布目录。完整仓库直接发布 docs 即可。
+// 生成独立静态版。官方双站发布接着由 make-release.mjs 加入版本标识和同步包。
 import {build} from 'esbuild';
 import {readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';

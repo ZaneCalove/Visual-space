@@ -16,6 +16,21 @@ async function manifest(base) {
   return parseManifest(await info.json());
 }
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+export function sameSiteFile(expected,actual,{original=false,name}={}) {
+  if(hash(expected)===hash(actual))return true;
+  if(!original || name!=='index.html')return false;
+  // The hosting edge may append its own Cloudflare browser script immediately
+  // before </body>. Compare the entire app on both sides of this single slot.
+  const cut=expected.lastIndexOf('</body>');
+  if(cut<0 || actual.length<=expected.length || actual.length-expected.length>8192)return false;
+  const end=cut+actual.length-expected.length;
+  if(!actual.subarray(0,cut).equals(expected.subarray(0,cut))
+    || !actual.subarray(end).equals(expected.subarray(cut)))return false;
+  const extra=actual.subarray(cut,end).toString('utf8');
+  return extra.startsWith('<script>(function(){') && extra.endsWith('})();</script>')
+    && extra.includes('/cdn-cgi/challenge-platform/') && extra.includes('__CF')
+    && !/<\/?script\b/i.test(extra.slice(8,-9));
+}
 export async function compare(expected,{all=false}={}) {
   const [left,right]=await Promise.all([manifest(pages),manifest(sites)]);
   if (left.manifest.revision!==right.manifest.revision || left.manifest.sha256!==right.manifest.sha256
@@ -32,10 +47,11 @@ export async function compare(expected,{all=false}={}) {
       const relative=name==='index.html'?'?verify='+Date.now():'r/'+id+'/'+name;
       const item=left.table.get(name);
       if(!item) throw new Error('缺少 '+name);
-      const digest=hash(bundle.subarray(item.offset,item.offset+item.length));
+      const expectedFile=bundle.subarray(item.offset,item.offset+item.length);
       await Promise.all([pages,sites].map(async base=>{
         const file=await get(base+relative);
-        if(hash(Buffer.from(await file.arrayBuffer()))!==digest) throw new Error(base+name+' 校验不一致');
+        if(!sameSiteFile(expectedFile,Buffer.from(await file.arrayBuffer()),{original:base===sites,name}))
+          throw new Error(base+name+' 校验不一致');
       }));
     }));
   }

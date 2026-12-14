@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { sameSiteFile } from '../scripts/verify-live.mjs';
+const original={name:'index.html',original:true};
+const body='<html><body><p>视界工坊</p></body></html>';
+const source=Buffer.from(body);
+const hostedScript='<script>(function(){window.__CF="example";var path="/cdn-cgi/challenge-platform/";})();</script>';
+const insert=script=>Buffer.from(body.replace('</body>',script+'</body>'));
+const compared=insert(hostedScript);
+assert(sameSiteFile(source,source));
+assert(sameSiteFile(source,compared,original));
+assert(!sameSiteFile(source,compared,{name:'index.html',original:false}));
+assert(!sameSiteFile(source,compared,{name:'app.js',original:true}));
+assert(!sameSiteFile(source,Buffer.from(compared.toString().replace('工坊','工厂')),original));
+assert(!sameSiteFile(source,Buffer.concat([compared,Buffer.from('x')]),original));
+assert(!sameSiteFile(source,insert(hostedScript+hostedScript),original));
+assert(!sameSiteFile(source,insert('<script>alert(1)</script>'),original));
+assert(!sameSiteFile(source,insert(hostedScript.replace('__CF','other')),original));
+assert(!sameSiteFile(source,insert(hostedScript.replace('example','x'.repeat(8192))),original));
