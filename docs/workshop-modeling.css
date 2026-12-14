@@ -1,0 +1,53 @@
+.wk-modeling [hidden] { display:none !important; }
+.wk-modeling .wk-model-tabs { margin:0 0 14px; }
+.wk-modeling .wk-model-tabs button[aria-pressed="true"],
+.wk-modeling button[aria-pressed="true"] { border-color:#4e846e; background:#dcebe2; color:#244e3a; }
+.wk-modeling .wk-model-layout { display:grid; grid-template-columns:minmax(0, 0.9fr) minmax(0, 1.1fr); gap:16px; align-items:start; }
+.wk-modeling .wk-compare-layout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:14px; }
+.wk-modeling .wk-model-form, .wk-modeling .wk-model-result { min-width:0; }
+.wk-modeling .wk-model-form h3, .wk-modeling .wk-model-result h3 { margin:0 0 10px; }
+.wk-modeling .wk-model-form h3:not(:first-child) { margin-top:18px; }
+.wk-modeling .wk-model-form label { display:flex; flex-direction:column; gap:5px; min-width:0; font-size:.875rem; color:#3c5850; }
+.wk-modeling .wk-model-form input:not([type="range"]), .wk-modeling .wk-model-form select {
+  width:100%; min-width:0; box-sizing:border-box; color:#273f37; border:1px solid #b8cbc0;
+  border-radius:7px; background:#fff; min-height:38px; padding:6px 9px; font:inherit;
+}
+.wk-modeling .wk-model-form input[type="range"] { width:100%; min-width:0; accent-color:#4e846e; }
+.wk-modeling .wk-model-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr)); align-items:end; gap:9px; margin:0 0 12px; }
+.wk-modeling .wk-toolbar { gap:6px; }
+.wk-modeling .wk-model-preview { min-height:280px; height:clamp(280px,34vw,410px); position:relative; overflow:hidden; border:1px solid #dce5dd; border-radius:9px; background:#f8fbf8; }
+.wk-modeling .wk-model-preview canvas { display:block; max-width:100%; }
+.wk-modeling .wk-model-static { display:grid; place-items:center; }
+.wk-modeling .wk-model-static svg, .wk-modeling .wk-model-projections svg { width:100%; max-height:100%; display:block; }
+.wk-modeling .wk-small-preview { min-height:230px; height:clamp(230px,26vw,320px); }
+.wk-modeling .wk-model-projections { margin-top:10px; min-width:0; }
+.wk-modeling .wk-model-cameras { flex-wrap:wrap; margin-bottom:8px; }
+.wk-modeling .wk-model-directions { margin:0 0 10px; }
+.wk-modeling .wk-sketch-board { display:block; width:100%; max-height:360px; background:#f7fbf9; border:1px solid #dce5dd; border-radius:9px; cursor:crosshair; }
+.wk-modeling .wk-part-list { display:grid; gap:5px; }
+.wk-modeling .wk-part { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+.wk-modeling .wk-part > button:first-child { text-align:left; overflow-wrap:anywhere; }
+.wk-modeling .wk-diff-legend { display:flex; flex-wrap:wrap; gap:12px; font-size:.875rem; color:#3c5850; }
+.wk-modeling .wk-diff-legend i { display:inline-block; width:13px; height:3px; border-radius:2px; background:var(--diff-color); margin-right:6px; vertical-align:middle; }
+.wk-modeling .wk-compare-actions { align-items:end; }
+.wk-modeling .wk-machine-warning, .wk-modeling .wk-overlap-warning {
+  color:#8e3034; background:#fff2ef; border-left:3px solid #c75751; padding:8px 10px; margin:8px 0;
+}
+.wk-modeling .wk-model-form .wk-model-check { flex-direction:row; align-items:center; gap:7px; margin-bottom:6px; }
+.wk-modeling .wk-model-form .wk-model-check input[type="checkbox"] { width:auto; min-height:0; accent-color:#4e846e; }
+.wk-modeling .wk-coax-fields { margin-top:8px; }
+.wk-modeling .wk-machining-log { margin:10px 0; color:#3c5850; }
+.wk-modeling .wk-machining-log summary { cursor:pointer; }
+.wk-modeling .wk-machining-log ol { padding-left:22px; }
+.wk-modeling .wk-machining-log li { margin:7px 0; }
+.wk-modeling .wk-machining-log li button, .wk-modeling .wk-machining-log li small { margin-left:8px; }
+.wk-modeling .wk-machining-log li button { padding:4px 7px; }
+.wk-modeling .wk-machine-editing { color:#245b48; background:#edf5ef; border-radius:7px; padding:8px 10px; }
+.wk-modeling [data-machine-failure] p { margin:0 0 6px; }
+.wk-modeling .wk-explode-order { padding-left:22px; margin:0 0 10px; }
+.wk-modeling .wk-explode-order li { margin-bottom:5px; }
+.wk-modeling .wk-explode-order li span { display:inline-block; margin-right:10px; overflow-wrap:anywhere; }
+.wk-modeling .wk-explode-order button { padding:4px 6px; margin-right:4px; }
+@media (max-width:870px) {
+  .wk-modeling .wk-model-layout, .wk-modeling .wk-compare-layout { grid-template-columns:1fr; }
+}

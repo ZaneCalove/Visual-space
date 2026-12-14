@@ -1,0 +1,19 @@
+{
+  "name": "visual-workshop",
+  "version": "1.0.0",
+  "description": "视界工坊 · 中文工程制图与三视图互动学习实验室",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/preview.mjs",
+    "check": "node scripts/check-pages.mjs",
+    "test": "node scripts/test.mjs",
+    "pack:web": "node scripts/package-web.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,16 @@
+.completion-review{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+.completion-review>div{min-width:0;border:1px solid #dce2e8;border-radius:18px;background:#fff;padding:clamp(14px,2.3vw,24px)}
+.completion-review h2{font-size:1.25rem;margin:0 0 10px}
+.completion-review p{line-height:1.65;margin:8px 0 12px}
+.completion-review-board{border:1px solid #e0e6e4;border-radius:12px;overflow:hidden}
+.completion-review-board svg,.completion-review-ruler svg{width:100%;height:auto;display:block}
+.completion-review-ruler label{display:block;font-weight:600;margin:18px 0 12px}
+.completion-review-ruler input{display:block;width:100%;margin:10px 0 0;accent-color:#28694e}
+.completion-review-ruler dl{display:grid;grid-template-columns:1fr auto;row-gap:8px;column-gap:14px;font-size:.91rem;margin:20px 0 2px}
+.completion-review-ruler dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.completion-review-ruler dt:first-child{color:#295b91}
+.completion-review-ruler dt:nth-of-type(2){color:#28694e}
+.completion-review-ruler [data-review-result]{font-weight:600}
+.completion-review-note{font-size:.88rem;color:#515a63}
+.heading-action>a.beginner-open{display:inline-flex;align-items:center;min-height:2.65rem;padding:.5rem .75rem;border-radius:.65rem;background:#2451a1;color:#fff;text-decoration:none;font-weight:650}
+@media(max-width:760px){.completion-review{grid-template-columns:1fr}}

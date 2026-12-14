@@ -1,0 +1,448 @@
+@media screen {
+  .workshop-heading {
+    margin-block-end: clamp(1.1rem, 2.8vw, 1.85rem);
+  }
+
+  .workshop-shell {
+    --wk-panel-gap: clamp(.8rem, 2vw, 1.4rem);
+    --wk-stage-line: #d5e0ee;
+    --wk-stage-wash: #eff5fd;
+    --wk-rail: #182747;
+    color: var(--vw-ink);
+    min-width: 0;
+  }
+
+  .workshop-shell .wk-panel,
+  .workshop-shell :is(.workshop-project, .workshop-source) {
+    border: 1px solid var(--vw-border);
+    border-radius: var(--vw-radius);
+    background: var(--vw-surface);
+    box-shadow: 0 2px 5px #293f6310;
+    min-width: 0;
+    padding: var(--wk-panel-gap);
+  }
+
+  .workshop-shell .wk-panel :is(h2, h3, h4) {
+    color: var(--vw-ink);
+    font-weight: 700;
+    line-height: 1.36;
+  }
+
+  .workshop-shell .wk-panel h2 {
+    font-size: clamp(1.2rem, 1.05rem + .5vw, 1.55rem);
+  }
+
+  .workshop-shell .wk-panel h3 {
+    font-size: clamp(1rem, .94rem + .25vw, 1.17rem);
+  }
+
+  .workshop-shell .wk-note,
+  .workshop-shell :is(.workshop-project, .workshop-source) [role="status"],
+  .workshop-shell .workshop-source > p {
+    color: var(--vw-muted);
+  }
+
+  .workshop-shell .workshop-project {
+    margin-block-end: .6rem;
+    align-items: end;
+    gap: .5rem .65rem;
+  }
+
+  .workshop-shell .workshop-project > label,
+  .workshop-shell .workshop-source > label:not(.wk-project-unit) {
+    display: grid;
+    align-items: start;
+    gap: .32rem;
+    width: auto;
+    min-width: min(100%, 12rem);
+  }
+
+  .workshop-shell .workshop-project > label > :is(input, select) {
+    width: 100%;
+  }
+
+  .workshop-shell .workshop-project > [role="status"] {
+    flex: 1 1 100%;
+    padding-block-start: .6rem;
+    margin-block-start: .12rem;
+    border-top: 1px solid var(--vw-border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .workshop-shell .workshop-source {
+    background: linear-gradient(110deg, var(--vw-surface), var(--vw-soft));
+    gap: .5rem .8rem;
+  }
+
+  .workshop-shell .workshop-source > p {
+    align-self: center;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .workshop-shell .workshop-tabs {
+    margin-block: .75rem var(--wk-panel-gap);
+    padding: .38rem;
+    gap: .34rem;
+    border: 1px solid #243456;
+    border-radius: var(--vw-radius);
+    background: var(--wk-rail);
+    box-shadow: 0 8px 22px #15244120;
+  }
+
+  .workshop-shell .workshop-tabs > button {
+    flex: 1 1 min(8.3rem, 33%);
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: .5rem .55rem;
+    border: 1px solid transparent;
+    border-radius: .72rem;
+    background: transparent;
+    color: #e1e9f9;
+    font-weight: 660;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .workshop-shell .workshop-tabs > button:not(:disabled):hover {
+    background: #293b61;
+    color: #fff;
+  }
+
+  .workshop-shell .workshop-tabs > button[aria-pressed="true"],
+  .workshop-shell .workshop-tabs > button[aria-pressed="true"]:not(:disabled):hover {
+    border-color: #9db9ff;
+    background: var(--vw-surface);
+    color: var(--vw-accent-deep);
+    box-shadow: 0 2px 7px #101d36;
+  }
+
+  .workshop-shell :is(.workshop-project, .workshop-source, .workshop-body)
+    :is(button, input, select, textarea, summary, a[href]):focus-visible {
+    outline: 2px solid var(--vw-accent);
+    outline-offset: 3px;
+  }
+
+  .workshop-shell .workshop-tabs > button:focus-visible {
+    outline: 2px solid #bbd0ff;
+    outline-offset: 1px;
+  }
+
+  .workshop-shell .workshop-body button,
+  .workshop-shell :is(.workshop-project, .workshop-source) button {
+    border-radius: .69rem;
+    min-height: 2.4rem;
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.25;
+  }
+
+  .workshop-shell .workshop-body button:not(.primary, .wk-recon-adjustment):not([aria-pressed="true"]),
+  .workshop-shell :is(.workshop-project, .workshop-source) button:not(.primary) {
+    border-color: var(--vw-border);
+    background: var(--vw-surface);
+    color: var(--vw-ink);
+  }
+
+  .workshop-shell .workshop-body button:not(.primary, .wk-recon-adjustment, :disabled):not([aria-pressed="true"]):hover,
+  .workshop-shell :is(.workshop-project, .workshop-source) button:not(.primary, :disabled):hover {
+    border-color: #b2c5e8;
+    background: var(--vw-soft);
+    color: var(--vw-accent-deep);
+  }
+
+  .workshop-shell .workshop-body button.primary,
+  .workshop-shell :is(.workshop-project, .workshop-source) button.primary {
+    border-color: var(--vw-accent);
+    background: var(--vw-accent);
+    color: #fff;
+  }
+
+  .workshop-shell .workshop-body button.primary:not(:disabled):hover {
+    border-color: var(--vw-accent-deep);
+    background: var(--vw-accent-deep);
+    filter: none;
+  }
+
+  .workshop-shell .workshop-body button[aria-pressed="true"]:not(.wk-recon-adjustment) {
+    border-color: #b1c6f3;
+    background: var(--vw-soft);
+    color: var(--vw-accent-deep);
+    font-weight: 700;
+  }
+
+  .workshop-shell .wk-toolbar label,
+  .workshop-shell :is(.wk-net-controls, .wk-sheet-controls, .wk-model-form, .wk-recon-hole) label {
+    color: var(--vw-muted);
+    min-width: 0;
+  }
+
+  .workshop-shell :is(.wk-toolbar, .wk-reconstruct, .wk-net-controls, .wk-net-preview,
+    .wk-sheet-controls, .wk-sheet-page-nav, .wk-sheet-page-actions, .wk-model-form, .section-projection-heading, .section-teaching)
+    :is(select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"])) {
+    max-width: 100%;
+    min-height: 2.45rem;
+    border: 1px solid #c6d4e8;
+    border-radius: .65rem;
+    background-color: var(--vw-surface);
+    color: var(--vw-ink);
+  }
+
+  .workshop-shell :is(input[type="range"], input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--vw-accent);
+  }
+
+  .workshop-shell :is(.wkv-tabs, .wk-model-tabs) {
+    padding: .36rem;
+    gap: .35rem;
+    border: 1px solid var(--vw-border);
+    border-radius: .86rem;
+    background: var(--vw-canvas);
+  }
+
+  .workshop-shell .workshop-body :is(.wkv-tabs, .wk-model-tabs) button[aria-pressed="true"] {
+    border-color: #9db6e9;
+    background: var(--vw-surface);
+    box-shadow: inset 0 -2px var(--vw-accent), 0 1px 4px #23447015;
+  }
+
+  .workshop-shell .workshop-body :is(.wk-canvas, .wkv-viewer, .wk-model-preview, .wk-recon-preview, .wk-recon-crop-stage) {
+    border: 1px solid var(--wk-stage-line);
+    border-radius: .8rem;
+    background: radial-gradient(ellipse at 50% 0%, #fcfdff, var(--wk-stage-wash) 83%);
+  }
+
+  .workshop-shell :is(.wkv-pair, .wk-model-layout, .wk-compare-layout, .wk-net-layout, .wk-sheet-layout, .wk-reconstruct) {
+    gap: var(--wk-panel-gap);
+  }
+
+  .workshop-shell :is(.section-content-setup, .section-plane-editor, .wkv-depths, .section-teaching,
+    .wk-recon-extra, .wk-recon-edit, .wk-recon-compare, .wk-recon-rectify-controls, .wk-sheet-detail-editor, .wk-sheet-metadata) {
+    border: 1px solid var(--vw-border);
+    border-radius: .83rem;
+    background: var(--vw-canvas);
+    color: var(--vw-ink);
+  }
+
+  .workshop-shell :is(.section-plane-editor, .section-compare, .wk-sheet-check, .wk-sheet-detail-editor,
+    .wk-sheet-metadata, .wk-recon-extra, .wk-machining-log) > summary {
+    color: var(--vw-ink);
+    font-weight: 675;
+  }
+
+  .workshop-shell .section-teaching-reading {
+    background: var(--vw-soft);
+    color: var(--vw-accent-deep);
+    border-inline-start: 2px solid #98b4ea;
+    padding-inline-start: .75rem;
+  }
+
+  .workshop-shell :is(.section-teaching-coordinates li, .section-compare-images figure, .wk-recon-rule-list p) {
+    border: 1px solid var(--vw-border);
+    border-radius: .72rem;
+    background: var(--vw-surface);
+  }
+
+  .workshop-shell .section-compare-images figure {
+    padding: clamp(.55rem, 1.65vw, .9rem);
+  }
+
+  .workshop-shell .section-compare-images :is(figcaption, p),
+  .workshop-shell :is(.wk-machining-log, .wk-diff-legend, .wkv-range output, .wk-net-seam-picker) {
+    color: var(--vw-muted);
+  }
+
+  .workshop-shell .workshop-body .section-issue-list button:not([aria-pressed="true"]) {
+    border-color: #e0bca7;
+    color: #6a4130;
+  }
+
+  .workshop-shell .workshop-body .section-issue-list button:not(:disabled):hover {
+    border-color: #bb8464;
+    background: #fff3e8;
+    color: #783f27;
+  }
+
+  .workshop-shell .workshop-body :is(.section-issue-list, .wk-recon-check-list) button[aria-pressed="true"] {
+    border-color: #b7714c;
+    background: #fff0e6;
+    color: #782f19;
+  }
+
+  .workshop-shell .workshop-body .wk-recon-board-shell,
+  .workshop-shell .wk-modeling .wk-sketch-board {
+    border: 1px solid var(--wk-stage-line);
+    border-radius: .86rem;
+    background: var(--vw-surface);
+    scrollbar-color: #a4b8d7 var(--vw-canvas);
+  }
+
+  .workshop-shell .wk-recon-side > :is(div, details) {
+    border-color: var(--vw-border);
+    background: var(--vw-canvas);
+  }
+
+  .workshop-shell .wk-recon-guide {
+    border-left-color: #9db7ed;
+    background: var(--vw-soft);
+    color: var(--vw-accent-deep);
+  }
+
+  .workshop-shell .wk-recon-cards button {
+    padding: .62rem;
+  }
+
+  .workshop-shell .wk-recon-cards button small {
+    color: var(--vw-muted);
+  }
+
+  .workshop-shell .wk-recon-cards button svg {
+    margin-block-start: .32rem;
+  }
+
+  .workshop-shell .wk-modeling .wk-model-projections:not(:empty) {
+    border: 1px solid var(--wk-stage-line);
+    border-radius: .8rem;
+    background: var(--vw-surface);
+  }
+
+  .workshop-shell .wk-modeling :is(.wk-machining-log, .wk-part-list) {
+    border-block-start: 1px solid var(--vw-border);
+    padding-block-start: .65rem;
+  }
+
+  .workshop-shell .wk-modeling .wk-machine-editing {
+    border: 1px solid var(--vw-border);
+    background: var(--vw-soft);
+    color: var(--vw-accent-deep);
+  }
+
+  .workshop-shell :is(.wk-net-controls, .wk-sheet-controls) {
+    gap: .78rem;
+    align-self: start;
+  }
+
+  .workshop-shell .wk-net-seam-picker {
+    margin-block: .6rem .25rem;
+    font-weight: 620;
+  }
+
+  .workshop-shell .wk-net-preview [data-net="value"] {
+    color: var(--vw-accent-deep);
+    font-variant-numeric: tabular-nums;
+    min-width: 3.2em;
+    text-align: end;
+  }
+
+  .workshop-shell .wk-sheet-section-list {
+    border-inline-start-color: var(--wk-stage-line);
+  }
+
+  .workshop-shell .wk-sheet-paper {
+    border: 1px solid var(--wk-stage-line);
+    border-radius: .9rem;
+    background: #eaf0f8;
+    padding: clamp(.4rem, 2.2vw, 1.35rem);
+  }
+
+  .workshop-shell .wk-sheet-paper > svg {
+    background: #fff;
+    box-shadow: 0 0 0 1px #acbdd440, 0 8px 24px #15284925;
+  }
+
+  .workshop-shell .wk-sheet-check-groups > section {
+    border-color: var(--vw-border);
+    border-radius: .78rem;
+    background: var(--vw-canvas);
+  }
+
+  .workshop-shell :is(.wk-sheet-check-groups li + li, .wk-sheet-page-plan li, .wk-sheet-marks li) {
+    border-color: var(--vw-border);
+  }
+
+  .workshop-shell :is(.wk-sheet-check-groups li p, .wk-sheet-page-plan li :is(small, span), .wk-sheet-check > summary span) {
+    color: var(--vw-muted);
+  }
+
+  .workshop-shell :is(.sheet-focused-dialog, .wk-sheet-export-review, .drawing-focus-dialog) {
+    border: 1px solid var(--vw-border);
+    border-radius: var(--vw-radius);
+    background: var(--vw-surface);
+    color: var(--vw-ink);
+    box-shadow: var(--vw-shadow);
+  }
+
+  .workshop-shell :is(.sheet-focused-dialog, .wk-sheet-export-review, .drawing-focus-dialog)::backdrop {
+    background: #15234480;
+  }
+
+  .workshop-shell .sheet-focused-dialog [data-sheet="focused-view"] {
+    margin-block-start: .7rem;
+    border: 1px solid var(--wk-stage-line);
+    border-radius: .75rem;
+    background: #fff;
+  }
+
+  .workshop-shell .drawing-focus-dialog .drawing-focus-top {
+    border-color: var(--vw-border);
+    background: var(--vw-canvas);
+  }
+
+  .workshop-shell .drawing-focus-dialog .drawing-focus-viewport {
+    background: var(--wk-stage-wash);
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .workshop-shell {
+    --wk-panel-gap: clamp(.75rem, 3.2vw, 1rem);
+  }
+
+  .workshop-shell :is(.workshop-project, .workshop-source, .workshop-body, .workshop-tabs) button {
+    min-height: 2.75rem;
+  }
+
+  .workshop-shell .workshop-tabs > button {
+    flex-basis: calc((100% - .68rem) / 3);
+  }
+
+  .workshop-shell :is(.workshop-project, .workshop-source, .workshop-body)
+    :is(select, textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"], [type="hidden"])) {
+    font-size: 1rem;
+    min-height: 2.75rem;
+  }
+
+  .workshop-shell .workshop-project > label {
+    flex: 1 1 min(100%, 11rem);
+  }
+
+  .workshop-shell .workshop-project button {
+    font-size: .875rem;
+    padding-inline: .6rem;
+  }
+
+  .workshop-shell .workshop-source > label:not(.wk-project-unit) {
+    flex: 1 1 100%;
+  }
+
+  .workshop-shell .workshop-source > label:not(.wk-project-unit) select {
+    width: 100%;
+  }
+
+  .workshop-shell .workshop-source > p {
+    flex-basis: 100%;
+  }
+
+  .workshop-shell .wk-recon-header > .wk-recon-actions {
+    margin-block-end: .65rem;
+  }
+
+  .workshop-shell :is(.wk-recon-tools, .wk-recon-actions, .wk-toolbar, .wk-sheet-page-actions) {
+    row-gap: .55rem;
+  }
+
+  .workshop-shell :is(.wk-recon-actions, .wk-toolbar, .wk-sheet-page-actions) button {
+    white-space: normal;
+  }
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 456" width="1200" height="456" role="img" aria-labelledby="title desc">
+<title id="title">视界工坊 · 阶梯体与三视图</title>
+<desc id="desc">阶梯体由后向前升高。主视图中的两条虚线、俯视图的两条实线和左视图的台阶对应。</desc>
+<defs>
+  <linearGradient id="paper" x2="1" y2=".5"><stop stop-color="#0a1a32"/><stop offset="1" stop-color="#16365c"/></linearGradient>
+  <linearGradient id="face" x2=".2" y2="1"><stop stop-color="#c7e3fc"/><stop offset="1" stop-color="#80b2eb"/></linearGradient>
+  <pattern id="grid" width="22.5" height="22.5" patternUnits="userSpaceOnUse" x="804" y="82"><path d="M22.5 0H0V22.5" fill="none" stroke="#94bbef" opacity=".16"/></pattern>
+</defs>
+<rect width="1200" height="456" rx="20" fill="url(#paper)"/>
+<rect x="380" y="0" width="820" height="456" rx="20" fill="url(#grid)"/>
+<g font-family="Inter, system-ui, 'Microsoft YaHei', sans-serif">
+  <g transform="translate(56 119)">
+    <path d="M1 2L14 -11 27 2 14 15Z" stroke="#93e4db" stroke-width="3" fill="none"/>
+    <text x="44" y="8" font-size="17" font-weight="600" fill="#a7e7e4" letter-spacing="3">VISUAL WORKSHOP</text>
+    <text y="106" font-size="72" font-weight="700" fill="#fff" letter-spacing="3">视界工坊</text>
+    <text y="163" font-size="24" fill="#c9ddf5" letter-spacing="2">工程制图互动实验室</text>
+    <text y="223" font-size="18" fill="#90b5e1">第一角投影　 /　 阶梯体</text>
+  </g>
+  <g stroke="#142f50" stroke-width="2" stroke-linejoin="round" transform="translate(-57 -24) scale(1.1)">
+    <path fill="#e6f6ff" d="M567 173L441 233 483 253 609 193Z"/>
+    <path fill="#e6f6ff" d="M609 141L483 201 525 221 651 161Z"/>
+    <path fill="#e6f6ff" d="M651 109L525 169 567 189 693 129Z"/>
+    <path fill="url(#face)" d="M567 189L693 129 693 285 567 345Z"/>
+    <path fill="#5188cf" d="M441 285V233L483 253V201L525 221V169L567 189V345Z"/>
+    <path d="M483 201L525 221V169" stroke="#85e6d6" stroke-width="4" fill="none"/>
+  </g>
+  <g stroke="#94b9e3" fill="none" stroke-dasharray="5 5" stroke-width="1.2" opacity=".7">
+    <path d="M804 217V277M939 217V277M939 82H1134M939 217H999M939 127H1089M939 172H999"/>
+    <path d="M939 277H999V217M939 322H1044V172M939 367H1089V127M939 412H1134V217M979 257L1151 429"/>
+  </g>
+  <g stroke="#e5f0ff" fill="none" stroke-width="3">
+    <path d="M804 82H939V217H804ZM804 277H939V412H804ZM804 322H939M804 367H939"/>
+    <path d="M999 217V172H1044V127H1089V82H1134V217Z"/>
+    <path d="M804 127H939M804 172H939" stroke-width="2" stroke-dasharray="9 6"/>
+    <path d="M1044 127H1089V82" stroke="#85e6d6" stroke-width="4"/>
+  </g>
+  <g font-size="18" fill="#c7def7" text-anchor="middle">
+    <text x="872" y="59">主视图</text><text x="1067" y="59">左视图</text>
+    <text x="872" y="258">俯视图</text><text x="1103" y="325">45°</text>
+  </g>
+</g>
+</svg>

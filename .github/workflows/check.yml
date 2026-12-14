@@ -1,0 +1,24 @@
+name: Verify Visual Workshop
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 检查 Pages 静态资源
+        run: node scripts/check-pages.mjs
+      - name: 运行所有测试
+        run: node scripts/test.mjs

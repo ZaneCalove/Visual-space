@@ -1,0 +1,65 @@
+.cgl-lab {
+  --cgl-border: #cfdeef;
+  --cgl-blue: #2458a2;
+  color: #203c55;
+  border: 1px solid var(--cgl-border);
+  border-radius: 14px;
+  padding: clamp(.7rem, 2vw, 1.15rem);
+  margin-block: .75rem 1.15rem;
+  background: #f8fbff;
+}
+.cgl-lab p { margin: .6rem 0; line-height: 1.55; }
+.cgl-options {
+  display: flex;
+  gap: .38rem;
+  flex-wrap: wrap;
+  margin-block: .35rem .7rem;
+}
+.cgl-lab button {
+  box-sizing: border-box;
+  min-height: 2.65rem;
+  padding: .38rem .6rem;
+  border: 1px solid #b8cce5;
+  border-radius: .5rem;
+  color: #224e85;
+  background: #fff;
+  font: inherit;
+  white-space: normal;
+}
+.cgl-lab button[aria-pressed=true] { color: #fff; background: var(--cgl-blue); border-color: var(--cgl-blue); }
+.cgl-lab :is(button, input):focus-visible { outline: 2px solid #2455a1; outline-offset: 3px; }
+.cgl-slider { display: grid; gap: .23rem; margin-block: .5rem; max-width: 32rem; }
+.cgl-slider span { font-weight: 590; }
+.cgl-slider output { margin-inline-start: .3rem; color: #174989; font-variant-numeric: tabular-nums; }
+.cgl-slider input { width: 100%; min-width: 0; height: 1.9rem; padding: 0; accent-color: var(--cgl-blue); }
+.cgl-diagrams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .55rem;
+  margin-block: .75rem .5rem;
+}
+.cgl-diagram {
+  min-width: 0;
+  margin: 0;
+  padding: .45rem .35rem .2rem;
+  border: 1px solid var(--cgl-border);
+  border-radius: .55rem;
+  background: #fff;
+}
+.cgl-diagram figcaption { margin-inline: .35rem; font-weight: 650; }
+.cgl-diagram svg { display: block; width: 100%; max-width: 22rem; height: auto; margin-inline: auto; font-family: system-ui, sans-serif; }
+.cgl-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .38rem;
+  margin: .55rem 0;
+}
+.cgl-values > div {
+  min-width: 0;
+  padding: .4rem .55rem;
+  border-radius: .45rem;
+  background: #eaf2fc;
+}
+.cgl-values dt { color: #365575; font-size: .87em; }
+.cgl-values dd { margin: .15rem 0 0; font-weight: 620; }
+.cgl-lab .cgl-guide { margin: .58rem 0 0; color: #304e6e; }

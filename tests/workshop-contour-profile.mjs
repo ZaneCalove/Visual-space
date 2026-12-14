@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import {getProjectionData} from '../docs/engine.js';
+import {buildProject,newProject} from '../docs/builder-core.js';
+import {createContourProfile,refreshContourProfiles} from '../docs/workshop-contour-profile.js';
+import {orientWorkshopModel} from '../docs/workshop-geometry.js';
+import {fractionDepth,inspectModel,tiltedFrame} from '../docs/workshop-views-core.js';
+import {createWorkshopProject,exportWorkshopProject,importWorkshopProject,unpackWorkshopModel} from '../docs/workshop-projects.js';
+import {sheetSVG} from '../docs/workshop-sheet.js';
+import {validSheetCutSource} from '../docs/workshop-sheet-check.js';
+
+const result=buildProject(newProject('tube',[4,4,4]));
+const model={...result,name:'空心圆管',origin:[5,-2,8],mmPerUnit:10};
+const mesh=inspectModel(model);
+const frame=tiltedFrame('top',25,90);
+const depth=fractionDepth(mesh,frame,.5);
+const saved=createContourProfile([],{frame,depth,controls:{'plane-method':'three-points',direction:'top',tilt:'25',azimuth:'90'}},model,'front');
+assert.equal(saved.label,'I–I');
+assert.ok(saved.area>0);
+assert.match(saved.svg,/fill-rule="evenodd"/);
+assert.match(saved.svg,/Z M/);
+assert.ok(validSheetCutSource(saved));
+assert.equal(saved.source.view,'front');
+
+const oriented=orientWorkshopModel(model,'left');
+const [reframed]=refreshContourProfiles([saved],oriented,'left');
+assert.ok(Math.abs(reframed.area-saved.area)<1e-5);
+assert.ok(Math.abs(reframed.span[0]-saved.span[0])<1e-5);
+assert.equal(reframed.source.view,'left');
+assert.notDeepEqual(reframed.cutFrame.frame.n,saved.cutFrame.frame.n);
+
+const project=createWorkshopProject({model,tool:'sheet',contourProfiles:[saved],states:{sheet:{showProfiles:true}}});
+const archive=exportWorkshopProject(project);
+assert.ok(!archive.includes('<svg'));
+const imported=importWorkshopProject(archive);
+const importedModel=unpackWorkshopModel(imported.model);
+assert.equal(imported.contourProfiles[0].spec.controls['plane-method'],'three-points');
+assert.deepEqual(imported.contourProfiles[0].spec.frame,saved.spec.frame);
+const [restored]=refreshContourProfiles(imported.contourProfiles,importedModel,'front');
+assert.equal(restored.svg,saved.svg);
+const sheet=sheetSVG(getProjectionData(importedModel),'测试纸面',[],[restored],'A4',10,'fit');
+assert.equal(sheet.printedSections.length,0);
+assert.equal(sheet.printedProfiles.length,1);
+assert.match(sheet.svg,/data-sheet-print-area="profile"/);
+assert.match(sheet.svg,/data-sheet-cut-source="I–I"/);
+assert.match(sheet.svg,/移出断面/);
+assert.match(sheet.svg,/外包约/);
+
+const obliqueFrame=tiltedFrame('top',25,35);
+const obliqueDepth=fractionDepth(mesh,obliqueFrame,.5);
+const oblique=createContourProfile([saved],{frame:obliqueFrame,depth:obliqueDepth},model,'front');
+assert.equal(oblique.source,null);
+assert.equal(oblique.label,'J–J');
+
+const [switched]=refreshContourProfiles([restored],importedModel,'front',{changedSource:true});
+assert.equal(switched.requiresReview,true);
+assert.equal(switched.svg,undefined);
+const malformed={...project,contourProfiles:[{...saved,spec:{...saved.spec,frame:{...saved.spec.frame,n:[3,2,1]}}}]};
+assert.throws(()=>importWorkshopProject(exportWorkshopProject(malformed)),/无效的移出断面设置/);
+for(const item of [model,oriented,importedModel])item.geometry.dispose();
+console.log('Moved section plate, view registration, annular solid, rotation and archive round trip verified.');

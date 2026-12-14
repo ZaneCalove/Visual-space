@@ -1,0 +1,28 @@
+# 本机和编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+node_modules/
+.pnpm-store/
+web-upload/
+web-upload-*/
+coverage/
+*.zip
+*.tar
+.env
+.env.*
+.openai/
+# 学习数据与原始课件
+*.viewlab
+*.viewlab.json
+*整站备份*.json
+*学习记录*.json
+*.ppt
+*.pptx
+*.obj
+*.stl
+*.dxf
+private/
+backups/

@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {createCourseResume,readResumeChapter} from '../docs/course-resume.js';
+import {createBracketExample} from '../docs/bracket-example.js';
+import {firstAngleFrames,inspectModel,inspectProjection,contourAt,tiltedFrame} from '../docs/workshop-views-core.js';
+import {sectionSnapTargets,snapSectionPoint,compareSectionProjections,renderContourComparison} from '../docs/section-workbench-tools.js';
+import {sectionCurveDemo} from '../docs/section-curve-presets.js';
+import {getProjectionData} from '../docs/engine.js';
+import {createWorkshopSheetBook} from '../docs/workshop-sheet.js';
+import {planSheetPages} from '../docs/workshop-sheet-pages.js';
+import {vectorPDF} from '../docs/workshop-vector-pdf.js';
+
+const store=new Map();
+globalThis.localStorage={getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value)};
+const saved={id:'auxiliary-sections',page:'workshop',step:2};
+const course=createCourseResume();
+assert.equal(course.save(saved,'workshop',{depth:26,point:'c0-p0',view:'left'},{immediate:true}),true);
+const resumed=createCourseResume().latest('auxiliary-sections');
+assert.equal(resumed.address,'observe/auxiliary-sections?step=2');
+assert.equal(resumed.payload.view,'left');
+assert.equal(readResumeChapter('resume/auxiliary-sections'),'auxiliary-sections');
+assert.equal(course.save(saved,'completion',{mismatch:true}),false);
+
+const bracket=createBracketExample().model;
+const mesh=inspectModel(bracket);
+const frames=firstAngleFrames('front');
+const front=inspectProjection(mesh,frames.front);
+const top=inspectProjection(mesh,frames.top);
+const snapList=sectionSnapTargets(mesh,top,bracket);
+const mouth=snapList.points.find(item=>item.label==='孔口圆心');
+assert.ok(mouth);
+assert.equal(snapSectionPoint(snapList,[mouth.uv[0]+.02,mouth.uv[1]+.03],.1,'axis').label,'孔口圆心');
+assert.equal(snapSectionPoint(snapList,mouth.uv,.1,'off'),null);
+const axis=sectionSnapTargets(mesh,front,bracket).axes[0];
+assert.ok(axis);
+
+const cylinder=sectionCurveDemo('cylinder');
+const cylinderMesh=inspectModel(cylinder);
+const plane=tiltedFrame('top',36.87,90);
+const a=contourAt(cylinderMesh,plane,2.8);
+const b=contourAt(cylinderMesh,plane,3.2);
+const view=inspectProjection(cylinderMesh,frames.front);
+const same=compareSectionProjections(a,a,view);
+assert.equal(same.first.changed.length,0);
+assert.ok(compareSectionProjections(a,b,view).second.changed.length>0);
+assert.match(renderContourComparison(a,b,view,{overlay:true}),/投影重合/);
+cylinder.geometry.dispose();
+
+const detail=(id,state='ready')=>({key:'detail:'+id,id,state,kind:'detail',label:'D'+id,name:'详图 '+id,
+  entry:{id:String(id),name:'孔部',view:'top',zoom:2,crop:[.1,.15,.3,.45]}});
+const items=[...Array.from({length:7},(_,i)=>detail(i+1)),detail(8,'excluded')];
+const requested=new Map([['detail:3',3]]);
+const plan=planSheetPages(items,requested);
+assert.equal(plan.ledger.find(item=>item.id===3).slot,3);
+assert.equal(plan.ledger.find(item=>item.id===8).page,undefined);
+const data=getProjectionData(bracket);
+const book=createWorkshopSheetBook(data,'多页测试',[],items,'A4',10,'fit',{requests:requested});
+assert.equal(book.pages.length,3);
+assert.equal(book.ledger.filter(item=>item.state==='printed').length,7);
+assert.ok(book.pages.every(({worksheet})=>worksheet.paperScale===book.pages[0].worksheet.paperScale));
+const pdf=vectorPDF(book.pages.map(()=>({name:"svg",attributes:{viewBox:"0 0 297 210"},children:[]})),297,210);
+const bytes=new TextDecoder().decode(await pdf.arrayBuffer());
+assert.match(bytes,/\/Type \/Pages[\s\S]{0,100}\/Count 3/);
+bracket.geometry.dispose();
+console.log('Exact-resume journal, real geometry snaps, same-scale cut overlays, page ledger and multi-page PDF passed.');

@@ -1,0 +1,18 @@
+.complete-candidate-comparison{padding:clamp(12px,2vw,20px);margin-top:14px;border:1px solid #dce4e9;border-radius:14px;background:#fff}
+.complete-candidate-comparison h3,.complete-candidate-comparison p{margin:0 0 10px}
+.complete-candidate-comparison p,.complete-candidate-comparison li{line-height:1.55}
+.complete-candidate-comparison-controls,.complete-candidate-comparison-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}
+.complete-candidate-comparison-controls label{display:flex;flex:1 1 210px;align-items:center;gap:10px;font-weight:600;min-width:0}
+.complete-candidate-comparison-controls select{min-width:0;flex:1}
+.complete-candidate-comparison-checks,.complete-candidate-comparison-evidence ul{display:grid;gap:5px;padding:0;list-style:none}
+.complete-candidate-comparison-checks li,.complete-candidate-comparison-evidence li{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:6px}
+.complete-candidate-comparison-legend span{padding:3px 9px;border-radius:8px;font-size:.84rem}
+.complete-candidate-comparison-legend span:first-child{background:#f8e2ce;color:#754011}
+.complete-candidate-comparison-legend span:nth-child(2){background:#e1efff;color:#254d7e}
+.complete-candidate-comparison-legend span:nth-child(3){background:#edf0f1;color:#3c4755}
+.complete-candidate-comparison-plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.complete-candidate-comparison-plot{display:grid;align-content:start;gap:7px;min-width:0;margin:0 0 10px;border-radius:10px;padding:8px;border:1px solid #e4e9ed}
+.complete-candidate-comparison-plot svg{width:100%;height:clamp(100px,20vw,168px)}
+.complete-candidate-comparison-plot figcaption{font-weight:620}
+.complete-candidate-comparison .complete-candidate-note{color:#4c5662;margin-bottom:0;font-size:.87rem}
+.complete-candidate-comparison-evidence{margin-bottom:8px}
