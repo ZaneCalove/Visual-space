@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {projectionSVG} from '../docs/engine.js';
+import {seatModel} from '../docs/seat-lab.js';
+import {labPanes,validLabPane,labRelations,moveLabPoint,labPointTable} from '../docs/lab-study.js';
+
+const d={l:8,w:6,h:5},origin={x:4,y:4,z:2};
+const model=seatModel(2);
+for(const [pane] of labPanes)assert.ok(validLabPane(pane));
+assert.ok(validLabPane('compare'));
+assert.ok(!validLabPane('screen'));
+assert.deepEqual(labPointTable(origin,d,10).map(t=>t.value),['40 mm','40 mm','20 mm']);
+assert.equal(moveLabPoint(origin,d,'x',5000).x,8);
+assert.equal(moveLabPoint(origin,d,'y',-1).y,0);
+assert.equal(moveLabPoint(origin,d,'z',200).z,1);
+assert.equal(moveLabPoint(origin,d,'__proto__',100),origin);
+assert.equal(moveLabPoint(origin,d,'z',NaN),origin);
+for(const [relation] of labRelations){
+  const opts={study:true,point:origin,relation};
+  const svg=projectionSVG(model,opts);
+  assert.equal((svg.match(/data-projection-rule/g)??[]).length,1);
+  assert.ok(svg.includes(`data-projection-rule="${relation}"`));
+  assert.doesNotMatch(projectionSVG(model,{...opts,stage:1}),/data-projection-rule/);
+  assert.doesNotMatch(projectionSVG(model,{...opts,guides:false}),/data-projection-rule/);
+  assert.doesNotMatch(projectionSVG(model,{...opts,point:null}),/data-projection-rule/);
+}
+const marks=point=>[...projectionSVG(model,{study:true,point}).matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"/g)].map(([,x,y])=>[Number(x),Number(y)]);
+const [front,top,left]=marks(origin);
+assert.equal(front[0],top[0]);
+assert.equal(front[1],left[1]);
+assert.ok(Math.abs((top[1]-216)-(left[0]-330))<.001);
+const [xF,xT,xL]=marks(moveLabPoint(origin,d,'x',820));
+assert.deepEqual(xL,left);
+assert.ok(xF[0]<front[0]&&xT[0]<top[0]);
+const [yF,yT,yL]=marks(moveLabPoint(origin,d,'y',850));
+assert.deepEqual(yF,front);
+assert.ok(yT[1]>top[1]&&yL[0]>left[0]);
+const [zF,zT,zL]=marks(moveLabPoint(origin,d,'z',740));
+assert.deepEqual(zT,top);
+assert.ok(zF[1]<front[1]&&zL[1]<left[1]);
+console.log('PASS: same-point traces, independent coordinates, units, staged projection and mobile comparison.');

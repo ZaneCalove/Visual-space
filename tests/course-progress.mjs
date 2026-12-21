@@ -52,12 +52,15 @@ function element(selector) {
     elements.set(selector,{
       listeners, innerHTML:'', classList:{add(){},remove(){}}, parentElement:{classList:{toggle(){}}},
       addEventListener(type, callback) { listeners.set(type,callback); },
-      replaceChildren(){},
+      replaceChildren(){}, setAttribute(name,value){this[name]=value;},
+      querySelector:element,querySelectorAll:()=>[],
     });
   }
   return elements.get(selector);
 }
-globalThis.document = {querySelector:element,querySelectorAll:()=>[],addEventListener(){}};
+globalThis.document = {querySelector:element,querySelectorAll:()=>[],addEventListener(){},
+  createElement:element,body:{append(){}},
+};
 globalThis.window = {addEventListener(){},scrollTo(){}};
 globalThis.location = {hash:'#progress'};
 let saved = JSON.stringify({version:1,attempts:[],wrong:{},completedLessons:[0],drawings:[],courseProgress:progress});
@@ -71,4 +74,17 @@ await restore({target:{files:[{size:100,text:async()=>JSON.stringify(backup)}],v
 assert.deepEqual(JSON.parse(saved).completedLessons,[0,2]);
 assert.deepEqual(JSON.parse(saved).courseProgress,progress);
 assert.match(dashboard.innerHTML,/已学 2 \/ 5 个主题/);
+assert.deepEqual(JSON.parse(saved).bookmarks,[]);
+const withPins={...backup,bookmarks:['lab/seat/3','progress','lab/seat/3','builder/project/private','<img src=x>']};
+await restore({target:{files:[{size:220,text:async()=>JSON.stringify(withPins)}],value:'with-pins.json'}});
+assert.deepEqual(JSON.parse(saved).bookmarks,['lab/seat/3','progress']);
+assert.equal(element('[data-pin-current]')['aria-pressed'],'true');
+assert.match(dashboard.innerHTML,/href="#lab\/seat\/3"/);
+assert.doesNotMatch(dashboard.innerHTML,/builder\/project\/private|<img src=x>/);
+await restore({target:{files:[{size:100,text:async()=>JSON.stringify(backup)}],value:'legacy.json'}});
+assert.deepEqual(JSON.parse(saved).bookmarks,['lab/seat/3','progress']);
+const toggle=element('[data-pin-current]').listeners.get('click');
+toggle();
+assert.deepEqual(JSON.parse(saved).bookmarks,['lab/seat/3']);
+assert.equal(element('[data-pin-current]')['aria-pressed'],'false');
 console.log('PASS: reading/visit/operation independence, 13 chapter links, exact resume, storage round-trip and legacy backup import.');

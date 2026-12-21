@@ -53,6 +53,12 @@ const sections = courseSections.filter(([id])=>id!=='overview');
 const readingKey='view-lab-course-reading-v1';
 let readingAddress=null, searchQuery='';
 let searchIndex=null;
+export function courseLookupEntries(){
+  return searchIndex??=createCourseSearchIndex(lessons,courseDepth,courseAuditSupplements,courseExperiments,findCourseExperiment,lessonObservations,additionalObservations);
+}
+export function findCourseEntries(query){
+  return searchCourse(courseLookupEntries(),query);
+}
 
 export function lastCourseReadingAddress() {
   const recent=recentLearningActivity().find(entry=>entry.kind==='reading');
@@ -469,8 +475,7 @@ export function mountCourse(root, lessonId, {focus=false,coordinates=null,labId=
   function updateResults(){
     searchQuery=input.value;
     const query=searchQuery.trim(), searched=Boolean(query);
-    if(searched) searchIndex??=createCourseSearchIndex(lessons,courseDepth,courseAuditSupplements,courseExperiments,findCourseExperiment,lessonObservations,additionalObservations);
-    const matches=searched?searchCourse(searchIndex,query):[];
+    const matches=searched?findCourseEntries(query):[];
     const limit=20;
     directory.hidden=searched;
     results.hidden=matches.length===0;

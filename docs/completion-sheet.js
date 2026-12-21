@@ -1,3 +1,4 @@
+import {mountLayerPanel} from './completion-layer-panel.js';
 import {knownViews,VIEW_NAMES} from './completion-core.js?v=20261130-learning-v22';
 import {candidateModel} from './completion-model.js?v=20261130-learning-v22';
 import {singleViewSVG} from './engine.js?v=20261130-learning-v21-r2';
@@ -12,6 +13,7 @@ const pairRules={
   front:'宽相等。俯视图下方和左视图右方都表示靠前。对齐同一深度，再把俯视的长与左视的高合起来，正对前方看。',
 };
 const colors=['#1c58c0','#a14b0b'];
+const sampleNames={top:'台阶座',left:'薄底支座',front:'折角支座'};
 const candidateNames=['完整包络','连接方案一','连接方案二'];
 const initialThreshold=165;
 
@@ -23,7 +25,15 @@ function sheetMarkup(){
     </div>
     <div class="sheet-actions">
       <button type="button" class="primary" data-sheet-upload>上传一张两视图</button>
-      <button type="button" data-sheet-demo>试用示例图</button>
+      <div class="sheet-examples">
+        <select data-sheet-sample aria-label="选择两视图示例">
+          <option value="" disabled>选择站内示例</option>
+          <option value="top">台阶座 · 补俯视图</option>
+          <option value="left">薄底支座 · 补左视图</option>
+          <option value="front">折角支座 · 补主视图</option>
+        </select>
+        <button type="button" data-sheet-demo>试用示例图</button>
+      </div>
       <input type="file" accept="image/png,image/jpeg,image/webp" data-sheet-file hidden>
     </div>
   </div>
@@ -82,6 +92,7 @@ function sheetMarkup(){
         <div><h3>这幅图是怎么得到的？</h3><p data-sheet-rule></p>
           <p class="sheet-meta">着色区为识别到的外形，模型尺寸按图片比例估算。孔槽和内部虚线需对照原图判断，斜面和曲面采用网格近似。</p></div>
       </div>
+      <div data-sheet-layers></div>
       <div class="sheet-actions sheet-footer">
         <button type="button" data-sheet-use="board" class="primary">带到画板</button>
         <button type="button" data-sheet-use="solid">割补此立体</button>
@@ -99,7 +110,32 @@ function paper(width,height){
 }
 
 // The example passes through the exact same pixel recognition as an upload.
-export function exampleSheet(createPaper=paper){
+export function exampleSheet(createPaper=paper,target='top'){
+  if(target==='front'||target==='left'){
+    const side=target==='front';
+    const canvas=createPaper(side?690:416,620),ctx=canvas.getContext('2d');
+    ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle='#15243b';ctx.lineWidth=5;
+    function draw(x,y,outline,creases=[]){
+      ctx.beginPath();
+      ctx.moveTo(x+outline[0][0],y+outline[0][1]);
+      for(const [u,v] of outline.slice(1))ctx.lineTo(x+u,y+v);
+      ctx.closePath();ctx.stroke();
+      for(const [a,b,c,d] of creases){
+        ctx.beginPath();ctx.moveTo(x+a,y+b);ctx.lineTo(x+c,y+d);ctx.stroke();
+      }
+    }
+    if(side){
+      // Plan at lower left. The raised front portion is to the right in W.
+      draw(40,324,[[0,0],[320,0],[320,126],[144,126],[144,252],[0,252]],[[0,126,144,126]]);
+      draw(398,36,[[0,120],[126,120],[126,0],[252,0],[252,240],[0,240]]);
+    }else{
+      // The low foot is one voxel high at the default teaching resolution.
+      draw(48,36,[[0,0],[128,0],[128,225],[320,225],[320,240],[0,240]],[[128,225,128,240]]);
+      draw(48,324,[[0,0],[320,0],[320,252],[128,252],[128,126],[0,126]],[[128,0,128,126]]);
+    }
+    return canvas;
+  }
   const canvas=createPaper(780,330);
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='white';
@@ -161,7 +197,7 @@ function thumbnail(source,{box,mask},key,index){
   return figure;
 }
 
-export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
+export function mountCompletionSheet(host,{onUse,signal,showExample=false,onExampleChange}){
   host.innerHTML=sheetMarkup();
   const get=selector=>host.querySelector(selector);
   const all=selector=>[...host.querySelectorAll(selector)];
@@ -169,6 +205,9 @@ export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
   const click=(selector,fn)=>listen(get(selector),'click',fn);
   const fileInput=get('[data-sheet-file]');
   const pair=get('[data-sheet-pair]');
+  const sample=get('[data-sheet-sample]');
+  const layers=get('[data-sheet-layers]');
+  let layerPanel=null;
   const canvas=get('[data-sheet-source]');
   const threshold=get('[data-sheet-threshold]');
   const fill=get('[data-sheet-fill]');
@@ -191,6 +230,8 @@ export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
     modelHost.replaceChildren();
   }
   function invalidate(){
+    layerPanel?.dispose();layerPanel=null;
+    layers.replaceChildren();
     disposeModel();
     project=null;
     result.hidden=true;
@@ -233,7 +274,12 @@ export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
     drawing.innerHTML=singleViewSVG(model,key,hide);
     drawing.querySelector('svg').setAttribute('aria-label','当前候选立体的'+VIEW_NAMES[key]);
   }
-  function selectCandidate(index){
+  function updateChoices(){
+    get('[data-sheet-options]').innerHTML=project.inferred.candidates.map((candidate,i)=>
+      `<button type="button" data-sheet-candidate="${i}" aria-pressed="false">${candidate.comparison?'单格对照体':candidateNames[i]}</button>`).join('');
+  }
+  function selectCandidate(index,state=layerPanel?.read()){
+    layerPanel?.dispose();
     disposeModel();
     chosen=index;
     const {doc,inferred}=project;
@@ -245,11 +291,20 @@ export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
     for(const button of all('[data-sheet-candidate]')){
       button.setAttribute('aria-pressed',String(Number(button.dataset.sheetCandidate)===index));
     }
-    const message=index===0?'完整包络保留两幅外形同时允许的全部材料。':'这个方案只保留部分连接材料，仍符合两幅已知外形。';
+    const message=candidate.comparison?'单格对照体改变了所选格的投影，两幅已知外轮廓仍逐格吻合。':index===0?'完整包络保留两幅外形同时允许的全部材料。':'这个方案只保留部分连接材料，仍符合两幅已知外形。';
     const possibilities=inferred.ambiguous?'切换方案，比较同样的两幅轮廓能得到哪些不同的第三视图。':'两幅轮廓仍可能对应不同的内部结构。';
     const parts=candidate.components>1?`当前方案含 ${candidate.components} 个分离部分。`:'';
     get('[data-sheet-explain]').textContent=message+possibilities+parts;
     viewer=mountSheetViewer(modelHost,model);
+    layerPanel=mountLayerPanel(layers,doc,inferred,chosen,{
+      state,
+      onAlternate(replacement,index,next){
+        project.inferred=replacement;
+        updateChoices();
+        selectCandidate(index,next);
+      },
+      showModel(){get('[data-sheet-options]').scrollIntoView({block:'start'});}
+    });
     status.textContent=`已根据${known().map(key=>VIEW_NAMES[key]).join('和')}生成${VIEW_NAMES[doc.target]}。拖动立体旋转，滚轮缩放。`;
   }
   function build(){
@@ -271,8 +326,7 @@ export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
       project=sheetProject(pair.value,views,title);
       get('[data-sheet-rule]').textContent=pairRules[pair.value];
       get('[data-sheet-thumbs]').replaceChildren(...views.map((view,i)=>thumbnail(source,view,known()[i],i)));
-      get('[data-sheet-options]').innerHTML=project.inferred.candidates.map((candidate,i)=>
-        `<button type="button" data-sheet-candidate="${i}" aria-pressed="false">${candidateNames[i]}</button>`).join('');
+      updateChoices();
       selectCandidate(0);
       if(project.scaled)showError('两图的共同尺寸差异较大，已按比例对齐。请核对图名和识别区域。');
       else if(detectionNote)showError(detectionNote);
@@ -322,18 +376,25 @@ export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
   }
   async function open(file){
     close();
+    if(file)sample.value='';
+    else if(!sample.value)sample.value='top';
+    const example=file?null:sample.value;
     const id=request;
     status.textContent='正在识别两幅视图…';
     try{
-      const image=file?await fileSheet(file):exampleSheet();
+      const image=file?await fileSheet(file):exampleSheet(paper,example);
       if(signal.aborted||id!==request)return;
-      title=file?file.name.replace(/\.[^.]+$/,'')+' · 两视图':'台阶座 · 两视图示例';
+      title=file?file.name.replace(/\.[^.]+$/,'')+' · 两视图':sampleNames[example]+' · 两视图示例';
       fill.checked=false;
       threshold.value=String(initialThreshold);
-      pair.value='top';
+      pair.value=example||'top';
       setSource(image);
+      onExampleChange?.(example);
     }catch(error){
-      if(!signal.aborted&&id===request)status.textContent=error.message||'图片读取失败，请重新选择。';
+      if(!signal.aborted&&id===request){
+        onExampleChange?.(null);
+        status.textContent=error.message||'图片读取失败，请重新选择。';
+      }
     }
   }
   function replaceBox(box){
@@ -392,7 +453,7 @@ export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
     open(event.dataTransfer.files[0]);
   });
   click('[data-sheet-demo]',()=>open());
-  click('[data-sheet-close]',close);
+  click('[data-sheet-close]',()=>{close();onExampleChange?.(null);});
   click('[data-sheet-adjust]',()=>showCrop(crop.hidden));
   click('[data-sheet-retry]',detect);
   click('[data-sheet-build]',()=>{
@@ -431,10 +492,13 @@ export function mountCompletionSheet(host,{onUse,signal,showExample=false}){
     try{
       const {doc,inferred}=project;
       const next=fillSheetProjection(doc,inferred.candidates[chosen],model);
-      onUse(next,inferred,chosen,button.dataset.sheetUse,sheetResolution);
-      close();
+      onUse(next,inferred,chosen,button.dataset.sheetUse,sheetResolution,layerPanel?.read());
+      close();onExampleChange?.(null);
     }catch(error){showError(error.message);}
   });
   signal.addEventListener('abort',close,{once:true});
-  if(showExample)open();
+  if(showExample){
+    sample.value=Object.hasOwn(sampleNames,showExample)?showExample:'top';
+    open();
+  }
 }

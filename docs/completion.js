@@ -10,6 +10,7 @@ import {courseCompletion, courseCompletionAlternatives} from './course-scene-dem
 import {diagnoseKnownViews,projectionAxis} from './completion-diagnostics.js?v=20261130-learning-v22';
 import {renderCandidateComparison} from './completion-candidate-analysis.js?v=20261130-learning-v22';
 import {createWorkspaceDraftWriter,workspaceDraftKeys} from './workspace-drafts.js';
+import {mountLayerPanel} from './completion-layer-panel.js';
 import {mountCompletionSheet} from './completion-sheet.js?v=20261213-v33';
 const DRAFT=workspaceDraftKeys.completion,LIBRARY='view-lab-completion-library-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -38,7 +39,7 @@ function courseReportRows(doc,candidate,busy){
  ];
 }
 export function mountCompletion(root,{
- toast,onUseModel,initial=null,onStateChange=null,courseDemo=null,onCourseReport=null,onCourseSnapshot=null,onReview=null,resume=null,draftPanel=null,showExample=false,
+ toast,onUseModel,initial=null,onStateChange=null,courseDemo=null,onCourseReport=null,onCourseSnapshot=null,onReview=null,resume=null,draftPanel=null,showExample=false,onExampleChange,
 }){
  const demo=courseCompletion(courseDemo);
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];let doc=newCompletion(),library=[],history=[],future=[],selected=null,pending=[],hover=null,gesture=null,candidates=null,candidateIndex=0,viewer=null,candidateGeometry=null,worker=null,requestId=0,revision=0,busy=false,disposed=false,paintFrame=null,saveTimer=null,answerVisible=false,missing=null,solidCleanup=null,solidModel=null;
@@ -50,7 +51,8 @@ export function mountCompletion(root,{
  if(KEYS.includes(draftPanel))cfg.active=draftPanel;
  const saveWorkspaceDraft=!demo&&!onStateChange ? createWorkspaceDraftWriter('completion',doc) : null;
  let hoverFeature=null, boardFocus=null, diagnosis=null, diagnosisIndex=0;
- let comparison=[0,1];
+ let comparison=[0,1],layerPanel=null;
+ function releaseLayers(){layerPanel?.dispose();layerPanel=null;}
  const restoreEditor=resume?.editor;
  if(restoreEditor){
   for(const key of ['active','tool','style','role','snap','guides','grid','fill','magnet','features','locked','clockwise','chain','zoom','label','resolution']){
@@ -72,9 +74,9 @@ export function mountCompletion(root,{
   sheet.setAttribute('aria-label','从一张题图生成立体');
   $('.complete-setup').before(sheet);
   mountCompletionSheet(sheet,{
-   showExample,
+   showExample,onExampleChange,
    signal:abort.signal,
-   onUse(next,inferred,index,action,resolution){
+   onUse(next,inferred,index,action,resolution,layerState){
     replaceDoc(next);
     cfg.resolution=resolution;
     $('#complete-resolution').value=String(resolution);
@@ -83,7 +85,7 @@ export function mountCompletion(root,{
     comparison=[index,index===0?1:0];
     cfg.locked=true;
     setActive(doc.target);
-    renderCandidates();
+    renderCandidates(layerState);
     if(action==='solid')editCandidate();
     else $('.complete-main').scrollIntoView({block:'start'});
     toast('已带入两幅识别图和候选立体的'+VIEW_NAMES[doc.target]+'。');
@@ -127,7 +129,7 @@ export function mountCompletion(root,{
   saveTimer=setTimeout(()=>{try{flushWorkspaceDraft();status('草稿已保存在此浏览器');}catch{status('本地空间不足，请导出工程备份');}},300);
  }
  function checkpoint(before=doc){history.push(copy(before));if(history.length>50)history.shift();future=[];}
- function changed(){revision++;requestId++;busy=false;answerVisible=false;missing=null;candidates=null;invalidateDiagnosis();$('#complete-feedback').innerHTML='';$('#complete-answer-button').textContent='显示参考模型答案';disposeViewer();$('#complete-candidates').innerHTML='';persist();updateControls();scheduleBoard();reportCourse();}
+ function changed(){revision++;requestId++;busy=false;answerVisible=false;missing=null;candidates=null;invalidateDiagnosis();$('#complete-feedback').innerHTML='';$('#complete-answer-button').textContent='显示参考模型答案';disposeViewer();releaseLayers();$('#complete-candidates').innerHTML='';persist();updateControls();scheduleBoard();reportCourse();}
  function mutate(fn){checkpoint();try{fn();changed();}catch(e){doc=history.pop();toast(e.message);}}
  function replaceDoc(next){closeSolid();checkpoint();doc=validateCompletion(next);cfg.active=knownViews(doc)[0];cfg.locked=false;selected=null;pending=[];$('#complete-title').value=doc.title;$('#complete-target').value=doc.target;for(const k of ['x','y','z'])$('#complete-size-'+k).value=doc.size[k];changed();refreshInspector();refreshLists();renderImageControls();}
  function disposeViewer(){viewer?.dispose();viewer=null;candidateGeometry?.dispose();candidateGeometry=null;}
@@ -297,7 +299,22 @@ export function mountCompletion(root,{
   box.innerHTML=renderCandidateComparison(doc,candidates,...comparison,{metric:!!demo});
   if(focusSide)box.querySelector('[data-candidate-compare-side="'+focusSide+'"]')?.focus({preventScroll:true});
  }
- function renderCandidates(){reportCourse();disposeViewer();const out=$('#complete-candidates');if(!candidates){out.innerHTML='';return;}const list=candidates.candidates;out.innerHTML=`<div class="complete-candidate-heading"><h3>${candidates.ambiguous?'发现多个候选外轮廓':'候选外轮廓'}</h3><p>${list.every(c=>c.compatible)?'各候选均按当前采样精度回投核对了两幅已知轮廓。外轮廓不能确定的内部结构，可继续自由补线。':'已知轮廓在共同坐标上不完全相容，请先核对两图比例或轮廓。'}</p></div><div class="complete-candidate-grid">${list.map((c,i)=>{const [w,h]=viewSize(doc,doc.target),path=maskToEntities(c.mask,[w,h]).map(e=>`<path d="${e.points.map((p,i)=>(i?'L':'M')+p.join(',')).join(' ')}Z" fill="${e.role==='hole'?'#fff':'#c7d8b4'}" stroke="#799468" stroke-width="${Math.max(w,h)/100}"/>`).join(''),transform=doc.target==='front'?`translate(${w},${h}) scale(-1,-1)`:doc.target==='top'?`translate(${w},0) scale(-1,1)`:`translate(0,${h}) scale(1,-1)`;return `<button class="complete-candidate-card ${i===candidateIndex?'active':''}" data-complete-candidate="${i}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><g transform="${transform}">${path}</g></svg><b>${c.name}</b><small>回投覆盖 ${c.coverage}% · ${c.components} 个连通部分</small></button>`;}).join('')}</div><div class="complete-actions-row complete-candidate-actions"><button class="primary" data-complete="adopt-candidate" ${list[candidateIndex]?.compatible?'':'disabled'}>采用此外轮廓，继续补线</button><button class="primary" data-complete="edit-solid" ${list[candidateIndex]?.compatible?'':'disabled'}>编辑此立体 / 割补 ↓</button>${onUseModel&&list[candidateIndex]?.compatible?'<button data-complete="send-candidate">用这个模型继续制图</button>':''}<button data-complete="candidate-3d">重置立体预览</button><button data-complete="hide-candidate">隐藏候选叠加</button></div><div id="complete-candidate-3d" class="complete-candidate-3d" hidden></div><div class="complete-preview-controls"><span>立体观察</span>${[['front','主视'],['top','俯视'],['left','左视'],['iso','立体'],['rotate','自动旋转'],['wire','线框']].map(([k,n])=>`<button data-preview-view="${k}">${n}</button>`).join('')}<small>拖动旋转 · 滚轮缩放；点击“编辑此立体”进行挖除和补体。</small></div><div id="complete-candidate-comparison"></div>`;showCandidate3d();renderComparison();scheduleBoard();}
+ function renderCandidates(layerState){reportCourse();disposeViewer();releaseLayers();const out=$('#complete-candidates');if(!candidates){out.innerHTML='';return;}const list=candidates.candidates;out.innerHTML=`<div class="complete-candidate-heading"><h3>${candidates.ambiguous?'发现多个候选外轮廓':'候选外轮廓'}</h3><p>${list.every(c=>c.compatible)?'各候选均按当前采样精度回投核对了两幅已知轮廓。外轮廓不能确定的内部结构，可继续自由补线。':'已知轮廓在共同坐标上不完全相容，请先核对两图比例或轮廓。'}</p></div><div class="complete-candidate-grid">${list.map((c,i)=>{const [w,h]=viewSize(doc,doc.target),path=maskToEntities(c.mask,[w,h]).map(e=>`<path d="${e.points.map((p,i)=>(i?'L':'M')+p.join(',')).join(' ')}Z" fill="${e.role==='hole'?'#fff':'#c7d8b4'}" stroke="#799468" stroke-width="${Math.max(w,h)/100}"/>`).join(''),transform=doc.target==='front'?`translate(${w},${h}) scale(-1,-1)`:doc.target==='top'?`translate(${w},0) scale(-1,1)`:`translate(0,${h}) scale(1,-1)`;return `<button class="complete-candidate-card ${i===candidateIndex?'active':''}" data-complete-candidate="${i}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><g transform="${transform}">${path}</g></svg><b>${c.name}</b><small>回投覆盖 ${c.coverage}% · ${c.components} 个连通部分</small></button>`;}).join('')}</div><div class="complete-actions-row complete-candidate-actions"><button class="primary" data-complete="adopt-candidate" ${list[candidateIndex]?.compatible?'':'disabled'}>采用此外轮廓，继续补线</button><button class="primary" data-complete="edit-solid" ${list[candidateIndex]?.compatible?'':'disabled'}>编辑此立体 / 割补 ↓</button>${onUseModel&&list[candidateIndex]?.compatible?'<button data-complete="send-candidate">用这个模型继续制图</button>':''}<button data-complete="candidate-3d">重置立体预览</button><button data-complete="hide-candidate">隐藏候选叠加</button></div><div id="complete-candidate-3d" class="complete-candidate-3d" hidden></div><div class="complete-preview-controls"><span>立体观察</span>${[['front','主视'],['top','俯视'],['left','左视'],['iso','立体'],['rotate','自动旋转'],['wire','线框']].map(([k,n])=>`<button data-preview-view="${k}">${n}</button>`).join('')}<small>拖动旋转 · 滚轮缩放；点击“编辑此立体”进行挖除和补体。</small></div><div data-board-layers></div><div id="complete-candidate-comparison"></div>`;
+  showCandidate3d();
+  layerPanel=mountLayerPanel($('[data-board-layers]'),doc,candidates,candidateIndex,{
+    state:layerState,
+    onAlternate(replacement,index,next){
+      const previous=candidateIndex;
+      candidates=replacement;
+      candidateIndex=index;
+      comparison=[index,index===previous?0:previous];
+      renderCandidates(next);
+    },
+    showModel(){ $('#complete-candidate-3d').scrollIntoView({block:'start'}); }
+  });
+  renderComparison();
+  scheduleBoard();
+ }
  function infer(){
   busy=true;
   const id=++requestId,rev=revision;
@@ -359,7 +376,7 @@ export function mountCompletion(root,{
   export:()=>download(doc.title+'.json',JSON.stringify(doc,null,2)),import:()=>$('#complete-project-input').click(),svg:()=>download(doc.title+'.svg',renderCompletionBoard(doc,{...cfg,selected:null,hover:null,preview:null,answer:null,candidateMask:null}),'image/svg+xml')
  };
  function syncDocFields(){$('#complete-title').value=doc.title;$('#complete-target').value=doc.target;for(const k of ['x','y','z'])$('#complete-size-'+k).value=doc.size[k];}
- listen('click',event=>{const b=event.target.closest('button');if(!b||b.disabled)return;if(b.dataset.previewView){const k=b.dataset.previewView;if(k==='rotate'&&viewer)viewer.auto=!viewer.auto;else if(k==='wire'&&viewer)viewer.wire(!viewer.mesh.material.wireframe);else if(viewer){viewer.auto=false;viewer.view(k);}}else if(b.dataset.completeTool){cfg.tool=b.dataset.completeTool;pending=[];hover=null;updateControls();scheduleBoard();}else if(b.dataset.completeCandidate!==undefined){candidateIndex=Number(b.dataset.completeCandidate);renderCandidates();}
+ listen('click',event=>{const b=event.target.closest('button');if(!b||b.disabled)return;if(b.dataset.previewView){const k=b.dataset.previewView;if(k==='rotate'&&viewer)viewer.auto=!viewer.auto;else if(k==='wire'&&viewer)viewer.wire(!viewer.mesh.material.wireframe);else if(viewer){viewer.auto=false;viewer.view(k);}}else if(b.dataset.completeTool){cfg.tool=b.dataset.completeTool;pending=[];hover=null;updateControls();scheduleBoard();}else if(b.dataset.completeCandidate!==undefined){candidateIndex=Number(b.dataset.completeCandidate);renderCandidates(layerPanel?.read());}
   else if(b.dataset.completeDiagnosisEdit)editDiagnosisView(b.dataset.completeDiagnosisEdit);
   else if(b.dataset.completeDiagnosisIndex!==undefined)chooseDiagnosis(Number(b.dataset.completeDiagnosisIndex));
   else if(b.dataset.complete)actions[b.dataset.complete]?.();});
@@ -386,7 +403,7 @@ export function mountCompletion(root,{
  }
  renderBoard();reportCourse();
  return ()=>{
-  disposed=true;abort.abort();boardFocus.dispose();
+  disposed=true;abort.abort();releaseLayers();boardFocus.dispose();
   clearTimeout(saveTimer);cancelAnimationFrame(paintFrame);
   if(demo)onCourseSnapshot?.(copy(doc));
   else try{flushWorkspaceDraft();}catch{}

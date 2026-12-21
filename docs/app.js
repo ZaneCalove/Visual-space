@@ -32,6 +32,11 @@ import {exportSiteBackup, projectSourceDraftKey, readSiteBackup, restoreSiteDraf
 import {workspaceDraftKind,workspaceDrafts} from './workspace-drafts.js';
 import {showMeshDiagnostics} from './mesh-diagnostics-panel.js';
 import {finalsRecentActivity,mountFinals,readFinalsAddress} from './finals.js?v=20261208-v32';
+import {seatIntro,seatModel,seatControls,seatExplanation,seatAddress,bindSeat} from './seat-lab.js';
+import {learningDesk,addNavigationArt} from './workspace-links.js';
+import {cleanBookmarks,mergeBookmarks,quickLessonAddress,quickLessonIndex,studyTarget} from './study-index.js';
+import {mountFinder,bookmarkSection} from './study-finder.js';
+import {labPanes,validLabPane,installLabFocus,labButtons,labPointControls,updateLabPointControls,moveLabPoint} from './lab-study.js';
 let builderCleanup=null,completionCleanup=null,intersectionCleanup=null,workshopCleanup=null,workshopHandoff=null;
 let projectLibraryCleanup=null,importCleanup=null,inspector=null,labState=null;
 let beginnerLab=null,beginnerReturn=null,observationNotesCleanup=null;
@@ -45,6 +50,9 @@ const STORAGE='view-lab-progress-v1';
 let db={version:1,attempts:[],wrong:{},completedLessons:[],drawings:[],courseProgress:{}};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(saved?.version===1&&Array.isArray(saved.attempts)&&saved.wrong&&typeof saved.wrong==='object')db={...db,...saved};}catch{}
 db.courseProgress=normalizeCourseProgress(db.courseProgress);
+db.bookmarks=cleanBookmarks(db.bookmarks);
+if(!Array.isArray(db.completedLessons))db.completedLessons=[];
+if(!Array.isArray(db.drawings))db.drawings=[];
 let page='lab',model=MODELS[0],viewer=null,lesson=0,animTime=100,animTimer=null,animPlaying=false;
 let activeAddress='';
 let settings={guides:true,hidden:true,point:false,wire:false},point={x:1,y:1,z:2};
@@ -58,14 +66,36 @@ let pendingLabSave=null,restoringAtStart=true;
 const names={home:'首页',workshop:'工程制图工具',intersection:'相贯线实验室',completion:'两视图补全',builder:'模型定制工坊',lab:'投影实验室',start:'三视图入门',course:'课程讲义',finals:'期末备考',learn:'知识小课堂',progress:'我的进步',projects:'我的工程',models:'模型库'};
 const workshopEntrypoints=new Set(['views','contour','expression','reconstruction','modeling','net','sheet']);
 const content=$('#main-content');
+addNavigationArt($('#site-navigation').closest?.('.sidebar')??document);
 const courseReference=$('#course-reference');
 const courseBridge=$('#course-bridge');
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-function save(){try{localStorage.setItem(STORAGE,JSON.stringify(db));}catch{toast('浏览器存储空间不足，请导出学习记录备份。');}updateShell();}
+function save(){
+  try{localStorage.setItem(STORAGE,JSON.stringify(db));}
+  catch{toast('当前浏览器无法保存，请导出学习记录备份。');return false;}
+  updateShell();return true;
+}
+const currentStudyPage=()=>page==='learn'&&!observation?quickLessonAddress(lesson):activeAddress;
+const finder=mountFinder({
+  current:currentStudyPage,pins:()=>db.bookmarks,navigate,toast,
+  toggle:address=>{
+    const prev=db.bookmarks;
+    db.bookmarks=prev.includes(address)?prev.filter(s=>s!==address):[address,...prev];
+    if(save())return true;
+    db.bookmarks=prev;
+    return false;
+  }
+});
+function replaceLocation(){
+  history.replaceState(history.state,'','#'+activeAddress);
+  finder.refresh();
+}
 function updateShell(){ document.title=`${names[page]??'视界工坊'} · 视界工坊`; }
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3300);}
 function heading(eyebrow,title,desc,actions=''){return `<div class="page-heading"><div>${eyebrow?`<div class="eyebrow">${eyebrow}</div>`:''}<h1>${title}</h1><p>${desc}</p></div>${actions?`<div class="heading-action">${actions}</div>`:''}</div>`;}
-function cleanup(){courseReadingCleanup?.();courseReadingCleanup=null;workshopCleanup?.();workshopCleanup=null;intersectionCleanup?.();intersectionCleanup=null;completionCleanup?.();completionCleanup=null;builderCleanup?.();builderCleanup=null;projectLibraryCleanup?.();projectLibraryCleanup=null;observationNotesCleanup?.();observationNotesCleanup=null;inspector?.dispose();inspector=null;viewer?.dispose();viewer=null;clearInterval(animTimer);animTimer=null;animPlaying=false;}
+let selectedRule=null;
+const studyFocus=installLabFocus({getPane:()=>labPane,setPane:showLabPane,resize:()=>viewer?.resize()});
+function cleanup(){studyFocus.clear();selectedRule=null;courseReadingCleanup?.();courseReadingCleanup=null;workshopCleanup?.();workshopCleanup=null;intersectionCleanup?.();intersectionCleanup=null;completionCleanup?.();completionCleanup=null;builderCleanup?.();builderCleanup=null;projectLibraryCleanup?.();projectLibraryCleanup=null;observationNotesCleanup?.();observationNotesCleanup=null;inspector?.dispose();inspector=null;viewer?.dispose();viewer=null;clearInterval(animTimer);animTimer=null;animPlaying=false;}
 function workshopStudyKey(observation){
   return experimentSlot(observation);
 }
@@ -80,9 +110,13 @@ function canOpenObservationStage(example){
       (observation.stage==='workshop'&&workshopStudyKey(observation)===key)
     ));
 }
+function completionExample(address){
+  if(address==='completion/example')return 'top';
+  return /^completion\/example\/(left|front)$/.exec(address)?.[1]??null;
+}
 function resolveAddress(address){
   if(!address)return 'home';
-  if(address==='completion/example')return address;
+  if(completionExample(address)||seatAddress(address)||quickLessonIndex(address)!==null)return address;
   if(address==='finals'||address.startsWith('finals/'))return readFinalsAddress(address)?.address??'finals';
   if(workspaceDraftKind(address))return address;
   if(address===personalLabResume||readResumeChapter(address))return address;
@@ -196,6 +230,7 @@ function renderCourseBridge(){
 }
 
 function navigate(next,{lessonIndex}={}){
+  finder.dismiss();
   let requested=resolveAddress(next);
   const resumeChapter=readResumeChapter(requested);
   const savedStep=resumeChapter?courseResume.latest(resumeChapter):null;
@@ -238,7 +273,16 @@ function navigate(next,{lessonIndex}={}){
     if(['x','y','z'].every(key=>Number.isFinite(state.point?.[key])&&state.point[key]>=5&&state.point[key]<=40))teachingPoint={...state.point};
   }
   const beginner=readBeginnerLabAddress(address);
-  if(beginner){
+  const seat=seatAddress(address);
+  if(seat?.page==='lab'){
+    beginnerReturn={model,settings,point,labState,animTime,labPane};
+    beginnerLab=seat;
+    model=seatModel(seat.depth);
+    labState=null;
+    settings={guides:true,hidden:true,point:false,wire:false};
+    labPane='scene';
+    animTime=100;
+  }else if(beginner){
     beginnerReturn={model,settings,point,labState,animTime,labPane};
     beginnerLab=beginner;
     model=beginnerModel;
@@ -247,9 +291,11 @@ function navigate(next,{lessonIndex}={}){
     labPane=beginner.id==='directions'?'scene':'views';
     animTime=100;
   }
-  if(lessonIndex!==undefined)lesson=lessonIndex;
+  if(quickLessonIndex(address)!==null)lesson=quickLessonIndex(address);
+  else if(lessonIndex!==undefined)lesson=lessonIndex;
   page=route;
   activeAddress=address;
+  finder.refresh();
   if(resume||resumeChapter||personalResume)history.replaceState(history.state,'','#'+address);
   else if(location.hash!=='#'+address)location.hash=address;
   $$('.nav-item').forEach(button=>{
@@ -300,7 +346,7 @@ function applyCourseCoordinates(coordinates){
   const descriptor=courseModelDemo(next.id,next.coordinates);
   observation={...next,descriptor};
   activeAddress=next.address;
-  history.replaceState(history.state,'','#'+activeAddress);
+  replaceLocation();
   model=descriptor.model;
   settings.point=true;
   clearInterval(animTimer);
@@ -380,7 +426,7 @@ async function openLabProject(id) {
     model=next;
     labState=record.origin?.page==='lab'?record.origin.state:null;
     if((labState?.calibrated||Number.isFinite(model.mmPerUnit))&&record.unit&&model.geometry)model.mmPerUnit=record.unit;
-    if(['scene','views','inspect'].includes(labState?.pane))labPane=labState.pane;
+    if(validLabPane(labState?.pane))labPane=labState.pane;
     else labPane='scene';
     const reference=labState?.referenceFrame;
     if(reference&&['l','w','h'].every(key=>Number.isFinite(reference[key])&&reference[key]>=.001&&reference[key]<=1000)){
@@ -496,7 +542,7 @@ function render(detail,courseOptions){
       onProjectChange:record=>{
         if(!activeAddress.startsWith('workshop/project/'))return;
         activeAddress=`workshop/project/${record.id}`;
-        history.replaceState(history.state,'','#'+activeAddress);
+        replaceLocation();
       },
       courseStepMode:openChapterTool ? (openTrace?'trace':observation.interaction.mode) : null,
       restoreCourseTool:!openChapterTool||Boolean(initialCourse),
@@ -537,7 +583,12 @@ function render(detail,courseOptions){
       $('[data-review-origin]').addEventListener('click',()=>navigate(review?.origin??'completion'));
     }else{
       const origin=review?.origin??address;
-      completionCleanup=mountCompletion(content,{toast,courseDemo,onCourseReport,onUseModel:openModelInWorkshop,showExample:address==='completion/example',
+      completionCleanup=mountCompletion(content,{toast,courseDemo,onCourseReport,onUseModel:openModelInWorkshop,showExample:completionExample(address),
+        onExampleChange:sample=>{
+          if(page!=='completion'||!(activeAddress==='completion'||completionExample(activeAddress)))return;
+          activeAddress=sample?'completion/example'+(sample==='top'?'':'/'+sample):'completion';
+          replaceLocation();
+        },
         initial:review?.doc??(courseDemo?studyDrafts.get(courseDemo)??restored?.payload?.doc:null),
         resume:review,draftPanel,onCourseSnapshot,onReview:snapshot=>navigate(saveCompletionReview(snapshot,origin))});
       if(review)finishCompletionReview(review);
@@ -575,7 +626,7 @@ function render(detail,courseOptions){
     if(step)rememberLearningActivity('beginner',beginnerPathAddress(step.id,step.y));
     mountBeginnerPath(content,step?.id,{initialWidth:step?.y,onWidthChange:width=>{
       activeAddress=beginnerPathAddress('ox',width);
-      history.replaceState(history.state,'','#'+activeAddress);
+      replaceLocation();
       rememberLearningActivity('beginner',activeAddress);
     }});
   }
@@ -606,13 +657,13 @@ const labStages=[
   ['左视',98.99,'保留 Y 和 Z。用共高水平线核对 Z，用俯视中的 Y 核对宽度。'],
   ['核对虚实',100,'选一条图线并检查它的空间来源、重影和遮挡。同一段棱在各方向的线型可以不同。'],
 ];
-const paneChoices=[['scene','三维模型'],['views','三视图'],['inspect','查线读数']];
-function startViewer(el,m){try{viewer=new ModelViewer(el,m);}catch(e){el.innerHTML='<div class="empty-state"><p>此浏览器未启用 WebGL。其余投影与制图工具仍可使用。</p></div>';console.error(e);}}
+function startViewer(el,m){try{viewer=new ModelViewer(el,m,{study:true});}catch(e){el.innerHTML='<div class="empty-state"><p>此浏览器未启用 WebGL。其余投影与制图工具仍可使用。</p></div>';console.error(e);}}
 function showLabPane(pane){
  labPane=pane;
  $('.projection-studio').dataset.labPane=pane;
  for(const control of $$('[data-lab-pane-button]'))control.setAttribute('aria-pressed',String(control.dataset.labPaneButton===pane));
- if(pane==='scene')viewer?.resize();
+ if(pane==='scene'||pane==='compare')viewer?.resize();
+ if(pane==='views'||pane==='compare')inspector?.refresh();
 }
 function inspectBracket(current){
  if(!bracketInspections.has(current))bracketInspections.set(current,createProjectionInspection(current));
@@ -650,14 +701,19 @@ function applyBracketStage(stage){
  if(selection)inspector?.setSelection(selection);
 }
 function renderLab(){
+ studyFocus.enable();
  const bracket=model.id==='teaching-bracket';
  const scale=Number.isFinite(model.mmPerUnit)?modelDimensionsReport(model)[0][1]:'';
  const guide=beginnerStep(beginnerLab?.id);
- content.innerHTML=heading('','投影实验室','转动模型，生成三视图。点立体或图线，核对同一位置在各图中的表达。',`<button data-page="models">模型库</button><button data-action="workshop-model">用当前模型制图</button><button data-action="contour-model">用当前模型看截交线</button><button data-action="upload">上传模型</button><button data-action="write-observation">记观察笔记</button><button class="primary" data-action="save-lab">保存观察</button>`)+`
+ const seatDepth=beginnerLab?.id==='seat'?beginnerLab.depth:null;
+ content.innerHTML=heading('','投影实验室','点模型或图线，核对同一位置在各图中的表达。',labButtons())+`
  ${guide?`<section class="beginner-entry"><div><h2>${guide.title}</h2><p>${guide.observation}</p>
    ${guide.id==='ox'?`<label class="beginner-width"><span>前后距离 Y <output data-intro-y-value>${beginnerPoint(beginnerLab.y).y}</output> 格</span>
    <input data-intro-y type="range" min="1" max="3" step=".25" value="${beginnerPoint(beginnerLab.y).y}" aria-label="槽底点前后距离 Y"></label>`:''}</div><a class="beginner-open" data-intro-return href="#${beginnerPathAddress(guide.id,beginnerLab.y)}">返回入门路线</a></section>`:
    activeAddress==='lab'?`<section class="beginner-entry"><div><h2>第一次学三视图</h2><p>用一个开槽体看清三个方向、三等关系、OX 轴和虚实线。</p></div><a class="beginner-open" href="#start">开始入门路线</a></section>`:''}
+ ${seatDepth!==null?`<section class="lab-seat">
+   <div><h2>台阶座对照</h2><p data-seat-detail aria-live="polite">${seatExplanation(seatDepth)}</p><a data-seat-return href="#home/seat/${seatDepth}">返回首页对照</a></div>
+   ${seatControls(seatDepth,{lab:true})}</section>`:''}
  ${bracket?`<section class="lab-bracket-intro">
    <div><h2>支架综合案例</h2><p>长 80、宽 50、高 34 mm。上表面有斜面、Ø8 通孔和 Ø10 深 11 mm 的盲孔。切到「俯视」找两个孔口，再观察主视的虚线。可把同一模型带入制图工具编辑原加工记录并出图。</p></div>
    <button type="button" data-action="workshop-model" class="primary">打开支架制图工程</button></section>${bracketTransferPanel()}`:''}
@@ -667,14 +723,14 @@ function renderLab(){
      <div><div class="bar-title">${esc(model.name)}<span class="tag">${esc(model.level??'自定义')}模型</span></div>${scale?`<p class="lab-measured-size">${esc(scale)}</p>`:''}</div>
      <div class="toggle-group"><label><input type="checkbox" data-setting="guides" ${settings.guides?'checked':''}>辅助投影线</label>
        <label><input type="checkbox" data-setting="hidden" ${settings.hidden?'checked':''}>隐藏线</label>
-       <label title="打开 A 点在三幅图中的对应位置"><input type="checkbox" data-setting="point" ${settings.point?'checked':''}>${guide&&settings.point?'槽底点 A 的对应':'自由点 A 的对应'}</label></div>
+       <label title="打开 A 点在三幅图中的对应位置"><input type="checkbox" data-setting="point" ${settings.point?'checked':''}>${guide?'槽底点 A 的对应':seatDepth!==null?'台阶内角 A':observation?.descriptor?.labPoint?'讲义点 A 的对应':'自由点 A 的对应'}</label></div>
    </div>
-   <nav class="lab-touch-panes" aria-label="手机工作区">${paneChoices.map(([id,name])=>`<button type="button" data-lab-pane-button="${id}" aria-pressed="${id===labPane}">${name}</button>`).join('')}</nav>
+   <nav class="lab-touch-panes" aria-label="手机工作区">${labPanes.map(([id,name])=>`<button type="button" data-lab-pane-button="${id}" aria-pressed="${id===labPane}">${name}</button>`).join('')}</nav>
    <div class="workspace-grid">
      <div class="scene-side"><div class="panel-title"><span class="dot"></span>三维观察区</div>${cameraButtons()}
        <div class="scene-container" id="scene"><div class="scene-hint">拖动旋转 <span>·</span> 双指或滚轮缩放 <span>·</span> 点击取样</div></div>
-       <div class="view-settings"><button data-action="reset-camera">重置视角</button><button data-action="auto-rotate">自动旋转</button>
-         <button data-action="wireframe">${settings.wire?'✓ ':''}线框观察</button></div>
+       <div class="view-settings"><button data-action="reset-camera">重置视角</button><button data-action="auto-rotate" aria-pressed="false">自动旋转</button>
+         <button data-action="wireframe" aria-pressed="${settings.wire}">${settings.wire?'✓ ':''}线框观察</button></div>
      </div>
      <div class="projection-side"><div class="panel-title"><span class="dot"></span>三视图投影区</div>
        <span class="projection-label">第一角投影 · 同比例</span><div class="projection-wrap" id="projection"></div>
@@ -682,7 +738,7 @@ function renderLab(){
      </div>
    </div>
    <div data-projection-inspector></div>
-   <div class="rule-strip"><div class="rule-item" data-lesson="0"><span class="rule-symbol">↕</span><div><b>长对正</b><small>主视图 ↔ 俯视图</small></div></div><div class="rule-item" data-lesson="0"><span class="rule-symbol">↔</span><div><b>高平齐</b><small>主视图 ↔ 左视图</small></div></div><div class="rule-item" data-lesson="0"><span class="rule-symbol">⌁</span><div><b>宽相等</b><small>俯视图 ↔ 左视图</small></div></div></div>
+   ${labPointControls()}
    <section class="lab-construction" aria-label="三视图构造步骤">
      <h2>查看每一步怎样构造</h2>
      <div class="lab-construction-buttons" role="group" aria-label="跳到构造步骤">${labStages.map(([name],index)=>`<button type="button" data-lab-stage="${index}" aria-pressed="false">${name}</button>`).join('')}</div>
@@ -698,6 +754,7 @@ function renderLab(){
    <aside class="quick-tip"><h3>用一个支架走通制图</h3><p>观察斜面和双孔，在同一模型上剖切、标注并保存前后版本。</p><button data-page="lab/bracket">打开支架案例</button></aside>
  </div>
  <div class="subtle-note"><span class="note-icon">ⓘ</span>旋转只改变观察视角。三视图以模型约定的正面为准，X 为向左、Y 为向前、Z 为向上。</div>`;
+ $('.projection-studio .workspace-grid').after($('.projection-studio .animation-bar'),$('.projection-studio .lab-correspondence'));
  showMeshDiagnostics($('[data-lab-mesh-diagnostics]'),model);
  startViewer($('#scene'),model);
  if(viewer&&observation?.descriptor?.labIsometric){
@@ -712,6 +769,31 @@ function renderLab(){
    onChange:()=>{recordGuidedExperiment(true);scheduleLabSave();},
  });
  viewer?.controls.addEventListener('change',scheduleLabSave);
+ viewer?.controls.addEventListener('start',()=>{
+   setAutoRotate(false);setCameraSelection(null);
+ });
+ if(seatDepth!==null)bindSeat($('.lab-seat'),seatDepth,depth=>{
+   const camera=snapshotCamera();
+   model=seatModel(depth);
+   beginnerLab.depth=depth;
+   activeAddress='lab/seat/'+depth;
+   replaceLocation();
+   $('[data-seat-return]').href='#home/seat/'+depth;
+   $('.workspace-bar .bar-title').innerHTML=esc(model.name)+'<span class="tag">对照模型</span>';
+   viewer?.setModel(model);
+   viewer?.resize();
+   inspector?.setModel(model,viewer);
+   restoreCamera(camera);
+   viewer?.wire(settings.wire);
+   settings.hidden=true;
+   $('[data-setting="hidden"]').checked=true;
+   clearInterval(animTimer);
+   animPlaying=false;
+   animTime=100;
+   $('[data-action="play"]').textContent='播放投影动画';
+   syncPoint();
+   updateProjection();
+ });
  syncPoint();
  updateProjection();
  reportLab();
@@ -738,6 +820,7 @@ function reportLab(){
 function syncPoint(){
   const preset=observation?.descriptor;
   if(preset?.model===model&&preset.labPoint)point=preset.labPoint;
+  else if(beginnerLab?.id==='seat')point={x:4,y:4,z:2};
   else if(beginnerLab)point=beginnerPoint(beginnerLab.y);
   else if(['x','y','z'].every(axis=>Number.isFinite(labState?.point?.[axis])&&Math.abs(labState.point[axis])<1000))point=labState.point;
   else{
@@ -747,18 +830,81 @@ function syncPoint(){
   }
   viewer?.point(settings.point?point:null);
 }
-function updateProjection(){
- const stage=animTime>=99?4:animTime<12?0:animTime<39?1:animTime<66?2:3;
- const el=$('#projection');
- if(el)el.innerHTML=projectionSVG(model,{guides:settings.guides,hidden:settings.hidden,point:settings.point?point:null,stage});
- if(el)scheduleLabSave();
- inspector?.refresh(stage);
- if($('#anim-caption'))$('#anim-caption').textContent=labStages[stage][0];
- if($('#lab-stage-details'))$('#lab-stage-details').textContent=labStages[stage][2];
- for(const button of $$('[data-lab-stage]'))button.setAttribute('aria-pressed',String(Number(button.dataset.labStage)===stage));
- if($('#anim-range'))$('#anim-range').value=animTime;
- if(viewer){const starts=[0,12,39,66,99],ends=[12,39,66,99,100];viewer.projectionDemo(stage,Math.min(1,(animTime-starts[stage])/(ends[stage]-starts[stage])));if(animPlaying&&viewer.animView!==stage){viewer.animView=stage;viewer.view('iso');if(el&&stage>0)el.animate([{opacity:.15,transform:'translateY(-6px)'},{opacity:1,transform:'translateY(0)'}],{duration:600,easing:'ease-out'});}}}
-function playDemo(){if(animPlaying){clearInterval(animTimer);animPlaying=false;const b=$('[data-action="play"]');if(b)b.textContent='▷ 继续演示';return;}if(animTime>=99)animTime=0;animPlaying=true;viewer&&(viewer.auto=false);const b=$('[data-action="play"]');if(b)b.textContent='Ⅱ 暂停演示';updateProjection();animTimer=setInterval(()=>{const speed=Number($('#anim-speed')?.value||1);animTime=Math.min(100,animTime+speed*.65);updateProjection();if(animTime>=100){clearInterval(animTimer);animPlaying=false;if(b)b.textContent='↻ 再看一遍';}},80);}
+function setAutoRotate(value){
+  if(!viewer)return;
+  viewer.auto=value;
+  viewer.controls.autoRotate=value;
+  const button=$('[data-action="auto-rotate"]');
+  if(button){
+    button.textContent=value?'暂停旋转':'自动旋转';
+    button.setAttribute('aria-pressed',String(value));
+  }
+}
+function bringLabIntoView(preferCompare=false){
+  const small=window.matchMedia('(max-width:760px)').matches;
+  if(small&&(labPane==='inspect'||labPane==='scene'))showLabPane(preferCompare?'compare':'views');
+  const target=$(small&&labPane!=='views'&&!preferCompare&&!studyFocus.active()?'.projection-side':'.projection-studio .workspace-grid');
+  if(!target)return;
+  const rect=target.getBoundingClientRect();
+  if(rect.top<0||rect.bottom>window.innerHeight)target.scrollIntoView({behavior:'instant',block:'start'});
+}
+function updateProjection({motionOnly=false}={}){
+  const stage=animTime>=99?4:animTime<12?0:animTime<39?1:animTime<66?2:3;
+  const el=$('#projection');
+  if(!el)return;
+  // During a stage only the 3D projection rays move. Keep the same SVG, its
+  // selection and the keyboard focus until a view or setting really changes.
+  if(!motionOnly||el.dataset.stage!==String(stage)){
+    el.dataset.stage=String(stage);
+    el.innerHTML=projectionSVG(model,{
+      guides:settings.guides,hidden:settings.hidden,point:settings.point?point:null,
+      stage,study:true,relation:selectedRule
+    });
+    inspector?.refresh(stage);
+    $('#anim-caption').textContent=labStages[stage][0];
+    $('#lab-stage-details').textContent=labStages[stage][2];
+    for(const button of $$('[data-lab-stage]'))button.setAttribute('aria-pressed',String(Number(button.dataset.labStage)===stage));
+    updateLabPointControls($('.lab-correspondence'),{
+      point,dimensions:getProjectionData(model).d,mmPerUnit:model.mmPerUnit,rule:selectedRule,
+      locked:Boolean(beginnerLab||observation?.descriptor?.labPoint),shown:settings.point
+    });
+  }
+  scheduleLabSave();
+  const track=$('#anim-range');
+  track.value=String(animTime);
+  track.setAttribute('aria-valuetext',labStages[stage][0]+'，'+Math.round(animTime)+'%');
+  if(viewer){
+    const starts=[0,12,39,66,99],ends=[12,39,66,99,100];
+    viewer.projectionDemo(stage,Math.min(1,(animTime-starts[stage])/(ends[stage]-starts[stage])));
+    if(animPlaying&&viewer.animView!==stage){
+      viewer.animView=stage;
+      if(stage>0&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        el.animate?.([{opacity:.42},{opacity:1}],{duration:360,easing:'ease-out'});
+      }
+    }
+  }
+}
+function stopDemo(){
+  clearInterval(animTimer);animTimer=null;animPlaying=false;
+  const b=$('[data-action="play"]');
+  if(b)b.textContent=animTime>=100?'再看一遍':animTime>0?'继续演示':'播放投影动画';
+}
+function playDemo(){
+  if(animPlaying){stopDemo();return;}
+  if(animTime>=99)animTime=0;
+  setAutoRotate(false);
+  if(animTime===0){viewer?.view('iso');setCameraSelection('iso');}
+  animPlaying=true;
+  $('[data-action="play"]').textContent='暂停演示';
+  bringLabIntoView(true);
+  updateProjection();
+  animTimer=setInterval(()=>{
+    const speed=Number($('#anim-speed')?.value||1);
+    animTime=Math.min(100,animTime+speed*.65);
+    updateProjection({motionOnly:true});
+    if(animTime>=100)stopDemo();
+  },80);
+}
 function modelLibrary(){navigate('models');}
 function showModal(html){importCleanup?.();importCleanup=null;$('#modal-body').innerHTML=html;if(!$('#modal').open)$('#modal').showModal();}
 function closeModal(){$('#modal').close();}
@@ -785,7 +931,7 @@ function restoreLabExperiment(entry){
     catch{return;}
   }
   settings=Object.fromEntries(Object.keys(settings).map(key=>[key,typeof state.settings?.[key]==='boolean'?state.settings[key]:settings[key]]));
-  labPane=['scene','views','inspect'].includes(state.pane)?state.pane:'scene';
+  labPane=validLabPane(state.pane)?state.pane:'scene';
   animTime=Number.isFinite(state.animTime)?Math.max(0,Math.min(100,state.animTime)):100;
   labState=state;
   if(state.referenceFrame&&['l','w','h'].every(key=>Number.isFinite(state.referenceFrame[key])&&state.referenceFrame[key]>0))
@@ -969,18 +1115,13 @@ async function showLastDrawing(){
  }catch{}
 }
 function renderHome(){
- const recent=recentWorkMarkup();
- content.innerHTML=`<section class="site-home-hero">
-   <div><h1>视界工坊</h1><p>从一个立体出发，读懂主视图、俯视图和左视图。也可以把自己的模型或题图带进来，继续剖切、补图和出图。</p><a class="beginner-open" href="#start">从三视图入门开始</a></div>
-   <div class="site-home-geometry" aria-hidden="true">${thumbnailSVG(MODELS[0])}</div>
- </section>
- <div class="site-home-grid">
-   <section class="site-task"><h2>课程与备考</h2><p>从开槽体入门，或按自己的课件和例题复习制图方法。</p><a href="#course">浏览课程讲义</a><a href="#finals">进入期末备考</a><a href="#lab">转动立体看三视图</a></section>
-   <section class="site-task"><h2>继续上次操作</h2>${recent}<a href="#projects">打开我的工程</a><a href="#progress">查看学习进度</a></section>
-   <section class="site-task"><h2>带模型或题图开始</h2><p>选择原型、上传网格，或者用已有的两幅视图补齐第三幅。</p><div><button type="button" data-action="upload">上传模型</button><a href="#builder">新建模型</a><a href="#completion">导入或绘制题图</a><a href="#completion/example">试用两视图示例</a></div></section>
- </div>
- <section class="site-home-labs"><h2>几何实验</h2><div><a href="#workshop/contour"><strong>截交线</strong><span>移动切平面，观察截面变化</span></a><a href="#intersection"><strong>相贯线</strong><span>调整两个立体，观察共有的曲线</span></a><a href="#workshop"><strong>工程制图工具</strong><span>剖切、建模、展开、标注和出图</span></a></div></section>`;
- showLastDrawing();
+  const depth=seatAddress(activeAddress)?.depth??2;
+  content.innerHTML=seatIntro(depth)+learningDesk(recentWorkMarkup());
+  bindSeat($('.seat-intro'),depth,next=>{
+    activeAddress='home/seat/'+next;
+    replaceLocation();
+  });
+  showLastDrawing();
 }
 function renderProgress(){
  observationNotesCleanup?.();
@@ -989,6 +1130,7 @@ function renderProgress(){
  let html=heading('','我的进步','继续上次观察，查看讲义和实验记录，备份可在另一浏览器恢复的资料。',`<button class="primary" data-action="export-site">导出整站备份</button><button data-action="import-site">恢复整站备份</button>`);
  const recent=recentWorkMarkup();
  html+=`<section class="content-card course-resume-card" aria-label="续学"><h2>最近的观察与实验</h2>${recent}</section>`;
+ html+=bookmarkSection(db.bookmarks);
  html+=observationNotesMarkup();
  html+=courseProgressMarkup(db.courseProgress,courseLessonIds,courseLessonTitle,canOpenObservationStage,id=>courseResume.latest(id));
  html+=`<section class="content-card"><div class="section-heading"><div><h2>小课堂学习进度</h2><p>已学 ${completed} / ${TOPICS.length} 个主题</p></div><button data-page="learn">去小课堂</button></div><div class="progress-track" role="progressbar" aria-label="小课堂学习进度" aria-valuenow="${completed}" aria-valuemax="${TOPICS.length}"><span style="width:${completed/TOPICS.length*100}%"></span></div></section>`;
@@ -1063,9 +1205,9 @@ function showSiteInfo(){
   const original='https://visual-workshop.supermaple9.chatgpt.site/';
   const onPages=location.hostname==='zanecalove.github.io';
   const target=onPages?original:pages;
-  const route=/^(?:home|start|lab|builder|intersection|workshop|course|finals|completion|learn|progress)(?:\/[a-z0-9-]+){0,4}$/.test(activeAddress)&&!/(?:project|draft|resume|review)/.test(activeAddress)?activeAddress:'home';
+  const route=studyTarget(currentStudyPage())?.address??'home';
   const current=onPages?'GitHub Pages':location.hostname==='visual-workshop.supermaple9.chatgpt.site'?'视界工坊原站':'本地或其他部署';
-  const link=(href,label)=>`<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  const link=(href,label)=>`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   showModal(`<section class="vw-about"><h2 class="modal-title">关于视界工坊</h2>
     <p>转动立体看三视图，或从两幅投影推回可能的形体。通过割补和剖切，观察每一条线是怎么形成的。</p>
     <div class="vw-about-details"><span>当前站点　<strong>${current}</strong></span>
@@ -1086,9 +1228,14 @@ const actions={
  'upload':()=>$('#model-upload').click(),
  'model-library':modelLibrary,
  'close':closeModal,
- 'reset-camera':()=>{viewer?.reset();setCameraSelection('iso');toast('已恢复默认立体视角');},
- 'auto-rotate':()=>{if(viewer){viewer.auto=!viewer.auto;$('[data-action="auto-rotate"]').textContent=viewer.auto?'Ⅱ 暂停旋转':'↻ 自动旋转';}},
- 'wireframe':()=>{settings.wire=!settings.wire;viewer?.wire(settings.wire);$('[data-action="wireframe"]').textContent=(settings.wire?'✓ ':'')+'线框观察';},
+ 'reset-camera':()=>{setAutoRotate(false);viewer?.reset();setCameraSelection('iso');toast('已恢复默认立体视角');},
+ 'auto-rotate':()=>{if(viewer){if(animPlaying)stopDemo();setAutoRotate(!viewer.auto);if(viewer.auto)setCameraSelection(null);}},
+ 'wireframe':()=>{
+   settings.wire=!settings.wire;viewer?.wire(settings.wire);
+   const toggle=$('[data-action="wireframe"]');
+   toggle.setAttribute('aria-pressed',String(settings.wire));
+   toggle.textContent=(settings.wire?'✓ ':'')+'线框观察';
+ },
  'play':playDemo,'demo':()=>{if(page!=='lab')navigate('lab');animTime=0;playDemo();},
  'export-svg':()=>{download('三视图-'+model.name+'.svg',projectionSVG(model,{guides:settings.guides,hidden:settings.hidden}), 'image/svg+xml');toast('已导出矢量三视图，可打印或放大查看');},
  'export-dxf':()=>{
@@ -1120,12 +1267,32 @@ document.addEventListener('click',event=>{
       navigate(observationAddress(observation.id,{...observation,stage:'lab'}));
     }else navigate(target);
   }else if(action)actions[action]?.();
-  else if(Object.hasOwn(button.dataset,'labStage')){
+  else if(Object.hasOwn(button.dataset,'labMore')){
+    const open=button.getAttribute('aria-expanded')!=='true';
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起操作':'更多操作';
+  }else if(button.dataset.labRule){
+    const rule=button.dataset.labRule;
+    selectedRule=selectedRule===rule?null:rule;
+    if(selectedRule){
+      animTime=100;
+      stopDemo();
+      settings.guides=true;
+      settings.point=true;
+      $('[data-setting="guides"]').checked=true;
+      $('[data-setting="point"]').checked=true;
+      viewer?.point(point);
+    }
+    updateProjection();
+    bringLabIntoView();
+    recordGuidedExperiment(true);
+  }else if(Object.hasOwn(button.dataset,'labStage')){
     const step=labStages[Number(button.dataset.labStage)];
     if(!step)return;
     clearInterval(animTimer);
     animPlaying=false;
     animTime=step[1];
+    bringLabIntoView(true);
     const play=$('[data-action="play"]');
     if(play)play.textContent='播放投影动画';
     updateProjection();
@@ -1140,23 +1307,44 @@ document.addEventListener('click',event=>{
     const chosen=MODELS.find(item=>item.id===modelId);
     if(chosen){closeModal();useLabModel(chosen);}
   }else if(camera){
+    setAutoRotate(false);
     viewer?.view(camera);
     setCameraSelection(camera);
-  }else if(topic!==undefined)navigate('learn',{lessonIndex:Number(topic)});
-  else if(tab!==undefined){lesson=Number(tab);renderLearn();}
+  }else if(topic!==undefined)navigate(quickLessonAddress(Number(topic)));
+  else if(tab!==undefined){
+    lesson=Number(tab);
+    if(!observation){activeAddress=quickLessonAddress(lesson);replaceLocation();}
+    renderLearn();
+  }
   else if(linecase){renderLineCase(linecase);storeLearnState(observation);}
 });
-document.addEventListener('change',event=>{const t=event.target;if(t.dataset.setting){settings[t.dataset.setting]=t.checked;if(t.dataset.setting==='point')syncPoint();updateProjection();}});
+document.addEventListener('change',event=>{
+  const t=event.target;
+  if(t.dataset.setting){
+    settings[t.dataset.setting]=t.checked;
+    if(t.dataset.setting==='point')viewer?.point(settings.point?point:null);
+    if(!settings.point||!settings.guides)selectedRule=null;
+    updateProjection();
+  }
+});
 document.addEventListener('input',event=>{
   const t=event.target;
   if(t.dataset.coordinate){teachingPoint[t.dataset.coordinate]=Number(t.value);$('#value-'+t.dataset.coordinate).textContent=t.value;updatePointDiagram();storeLearnState(observation);}
-  else if(t.id==='anim-range'){animTime=Number(t.value);updateProjection();}
+  else if(t.id==='anim-range'){
+    animTime=Number(t.value);
+    stopDemo();
+    updateProjection({motionOnly:true});
+  }else if(t.dataset.labCoordinate&&page==='lab'&&!beginnerLab&&!observation?.descriptor?.labPoint){
+    point=moveLabPoint(point,getProjectionData(model).d,t.dataset.labCoordinate,t.valueAsNumber);
+    viewer?.point(point);
+    updateProjection();
+  }
   else if(t.dataset.introY!==undefined&&beginnerLab?.id==='ox'){
     beginnerLab.y=beginnerPoint(t.valueAsNumber).y;
     $('[data-intro-y-value]').value=String(beginnerLab.y);
     $('[data-intro-return]').href='#'+beginnerPathAddress('ox',beginnerLab.y);
     activeAddress=beginnerLabAddress('ox',beginnerLab.y);
-    history.replaceState(history.state,'','#'+activeAddress);
+    replaceLocation();
     rememberLearningActivity('beginner',beginnerPathAddress('ox',beginnerLab.y));
     syncPoint();
     updateProjection();
@@ -1229,17 +1417,20 @@ function restoreLearningRecord(data){
   }
  }
  const chapters=mergeCourseProgress(db.courseProgress,data.courseProgress);
- return {attempts,chapters};
+ const count=db.bookmarks.length;
+ db.bookmarks=mergeBookmarks(db.bookmarks,data.bookmarks);
+ finder.refresh();
+ return {attempts,chapters,bookmarks:db.bookmarks.length-count};
 }
 $('#record-upload').addEventListener('change',async e=>{
  const file=e.target.files[0];
  if(!file)return;
  try{
   if(file.size>3*1024*1024)throw new Error('备份文件应小于 3 MB');
-  const {attempts,chapters}=restoreLearningRecord(JSON.parse(await file.text()));
-  save();
+  const {attempts,chapters,bookmarks}=restoreLearningRecord(JSON.parse(await file.text()));
+  const saved=save();
   if(page==='progress')renderProgress();
-  toast(`已合并 ${chapters} 章课程记录和 ${attempts} 条历史作答记录`);
+  if(saved)toast(`已合并 ${chapters} 章课程、${attempts} 条历史记录，新增 ${bookmarks} 项收藏`);
  }catch(error){toast(error.message);}
  finally{e.target.value='';}
 });
@@ -1264,7 +1455,7 @@ $('#site-backup-upload').addEventListener('change',async event=>{
   const snapshots=data.projects.reduce((total,item)=>total+item.snapshots.length,0);
   showModal(`<h2 class="modal-title">预览整站备份</h2><form class="site-restore-form"><p>${esc(file.name)}</p>
    <fieldset><legend>选择本次恢复的内容</legend>
-    <label><input name="learning" type="checkbox" checked> 学习记录</label>
+    <label><input name="learning" type="checkbox" checked> 学习记录（含 ${cleanBookmarks(data.learning.bookmarks).length} 项收藏）</label>
     <label><input name="experiments" type="checkbox" checked> 续学与实验草稿（${data.experiments.length} 个续学位置，${data.drafts.length} 类本地草稿）</label>
     <label><input name="projects" type="checkbox" checked> 我的工程与观察笔记（${data.projects.length} 项，${snapshots} 个快照）</label>
     <label><input name="replace" type="checkbox"> 用备份替换已有的同类本地草稿</label>
@@ -1278,7 +1469,11 @@ $('#site-backup-upload').addEventListener('change',async event=>{
    const status=form.querySelector('[data-site-restore-status]');
    const results=[];
    try{
-    if(options.has('learning')){const counts=restoreLearningRecord(data.learning);save();results.push(`合并 ${counts.chapters} 章学习记录`);}
+    if(options.has('learning')){
+      const counts=restoreLearningRecord(data.learning);
+      if(!save())throw new Error('学习记录仅在当前页面临时合并。请先导出备份并检查浏览器存储空间。');
+      results.push(`合并 ${counts.chapters} 章学习记录，新增 ${counts.bookmarks} 项收藏`);
+    }
     let sources;
     if(options.has('projects')){
      const counts=await restoreSiteProjects(data.projects,data.active);

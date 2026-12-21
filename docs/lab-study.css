@@ -1,0 +1,176 @@
+/* Keep the projection, its settings and the timeline in view. */
+#app .main-content:has(> .projection-studio) {padding-top:1.15rem;}
+#app .main-content > .page-heading:has(~ .projection-studio) {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:.55rem 1rem; margin:0 0 1rem; padding:0;
+}
+#app .main-content > .page-heading:has(~ .projection-studio) h1 {
+  font-size:clamp(1.5rem,2vw,2rem); margin:0; letter-spacing:-.035em;
+}
+#app .main-content > .page-heading:has(~ .projection-studio) p {
+  max-width:unset; font-size:.88rem; color:var(--vw-muted); margin:.28rem 0 0;
+}
+#app .main-content > .page-heading:has(~ .projection-studio) .heading-action {
+  max-width:none; margin:0; flex-wrap:wrap; align-items:center; gap:.37rem;
+}
+#app .main-content > .page-heading:has(~ .projection-studio) .heading-action button {
+  font-size:.86rem; min-height:38px; padding:.43rem .65rem; line-height:1.45;
+}
+#app .main-content > .page-heading .lab-more {display:none;}
+#app .topbar [data-focus-lab] {
+  color:var(--vw-accent-deep); padding:.42rem .62rem; white-space:nowrap;
+  background:#edf4ff; border-color:#dae6f7; gap:.33rem;
+}
+#app .topbar [data-focus-lab] svg { width:1rem; height:1rem; }
+#app .topbar [data-focus-lab] span { font-size:.85rem; font-weight:610; }
+#app .topbar [data-focus-lab][aria-pressed=true] { color:white; background:#194fae; border-color:#194fae; }
+#app .topbar:has([data-focus-lab]:not([hidden])) :is(.save-dot,.vw-storage) { display:none; }
+#app .lab-seat { margin-block:0 .83rem; padding:.77rem 1rem; }
+#app .lab-seat p {font-size:.94rem;}
+#app .lab-seat h2 {font-size:1rem;}
+#app .lab-seat .seat-modes button {min-height:30px;}
+#app .workspace.projection-studio .workspace-bar {padding:.55rem 1rem;}
+#app .workspace.projection-studio .workspace-grid {grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);}
+#app .workspace.projection-studio { --studio-view-height:clamp(320px,28vw,540px); }
+#app .workspace.projection-studio .projection-wrap > svg {
+  inset:32px 5px 0; width:calc(100% - 10px); height:calc(100% - 33px);
+}
+#app .workspace.projection-studio .projection-wrap svg text {font-weight:550;}
+#app .workspace.projection-studio .view-settings,#app .workspace.projection-studio .projection-footer {
+  min-height:48px; gap:.45rem .68rem; padding:.45rem .72rem; justify-content:center;
+}
+#app .workspace.projection-studio .legend-line {border-color:#19345b;}
+#app .workspace.projection-studio .legend-line.dashed {border-color:#9e521e;}
+#app .workspace.projection-studio .view-settings button[aria-pressed=true] {background:#e3ebfc;color:#113e90;border-color:#a5bfeb;}
+#app .workspace.projection-studio .animation-bar {
+  display:flex; flex-wrap:wrap; padding:.55rem 1rem; gap:.43rem .82rem; justify-content:space-between;
+}
+#app .workspace.projection-studio .animation-bar :is(button,select) {min-height:37px; font-size:.84rem; padding:.4rem .7rem;}
+#app .workspace.projection-studio .animation-bar .anim-track {width:auto; min-width:6rem; flex:1; height:30px; margin:0; accent-color:var(--vw-accent);}
+#app .workspace.projection-studio .step-caption {font-size:.86rem; color:#415772;}
+#app .workspace.projection-studio .lab-correspondence .rule-strip {
+  display:grid; padding:.45rem .65rem; background:white; gap:.45rem; border-color:var(--vw-border);
+}
+#app .workspace.projection-studio .rule-strip .rule-item {
+  display:flex; justify-content:center; align-items:center; gap:.68rem;
+  padding:.42rem .54rem; min-height:45px; border-radius:10px; border:1px solid #e3eaf5; background:#f6f9ff; box-shadow:none;
+}
+#app .workspace.projection-studio .rule-strip .rule-item b {margin:0; letter-spacing:.01em; font-size:.9rem;}
+#app .workspace.projection-studio .rule-strip .rule-item small {font-size:.76rem;}
+#app .workspace.projection-studio .rule-strip .rule-item:hover {border-color:#aabfe3;}
+#app .workspace.projection-studio .rule-strip .rule-item[aria-pressed=true] {background:#ffedf5; border-color:#dc81a5;}
+#app .workspace.projection-studio .rule-item[aria-pressed=true] :is(.rule-symbol,b) {color:#9a1649; background:transparent;}
+#app .lab-trace-caption {display:flex; align-items:baseline; gap:.3rem 1rem; flex-wrap:wrap; padding:.18rem 1rem .66rem; font-size:.88rem;}
+#app .lab-trace-caption p,#app .lab-point-sliders p {color:#385274; margin:0; font-size:.89rem; line-height:1.6;}
+#app .lab-trace-caption a {margin-left:auto; color:#174db3; font-weight:570; text-decoration:none;}
+#app .lab-trace-caption a:hover {text-decoration:underline;}
+#app .lab-point-sliders:not([hidden]) {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem .82rem; padding:.25rem .86rem .86rem;
+}
+#app .lab-point-sliders label {
+  display:flex; align-items:center; gap:.36rem; white-space:nowrap; font-size:.86rem;
+  font-weight:600; color:#244575; padding:.32rem .48rem; border:1px solid #d7e5fa; border-radius:9px;
+}
+#app .lab-point-sliders label.active {background:#fff7fb; color:#a01a4e; border-color:#f2c6d7;}
+#app .lab-point-sliders label input {flex:1; width:auto; height:29px; min-width:0; accent-color:var(--vw-accent);}
+#app .lab-point-sliders label.active input {accent-color:#ba205c;}
+#app .lab-point-sliders output {font-variant-numeric:tabular-nums;}
+#app .lab-point-sliders p {grid-column:1/-1; font-size:.84rem;}
+#app[data-lab-focus] {grid-template-columns:minmax(0,1fr);}
+#app[data-lab-focus] > .sidebar,#app[data-lab-focus] .vw-footer,#app[data-lab-focus] .course-tool-bridge,
+#app[data-lab-focus] .main-content > :is(.page-heading,.lower-grid,.subtle-note,.lab-bracket-intro,.bracket-transfer,.beginner-entry:not(:has(.beginner-width))),
+#app[data-lab-focus] .topbar :is(.crumb,.divider),
+#app[data-lab-focus] .beginner-entry :is(h2,p,a),#app[data-lab-focus] .lab-seat > div:first-child { display:none; }
+#app[data-lab-focus] > main {max-width:none; margin:0; padding:0; width:100%;}
+#app[data-lab-focus] .topbar {position:sticky; top:0; z-index:35; min-height:50px; padding:.3rem 1.1rem; background:#fffffffa;}
+#app[data-lab-focus] > main .main-content {margin:auto; max-width:1920px; padding:.65rem 1rem 2.5rem;}
+#app[data-lab-focus] .main-content > :is(.lab-seat,.beginner-entry) {display:block; padding:.32rem 1rem; margin-bottom:.5rem;}
+#app[data-lab-focus] .lab-seat .seat-controls {display:flex; justify-content:center; gap:1.1rem;}
+#app[data-lab-focus] .lab-seat .seat-modes {width:min(37vw,20rem);}
+#app[data-lab-focus] .lab-seat .seat-track {width:min(47vw,32rem);}
+#app[data-lab-focus] .workspace.projection-studio { --studio-view-height:clamp(320px,calc(100dvh - 250px),75vw); }
+#app[data-lab-focus] :is(.beginner-entry,.lab-seat) ~ .workspace.projection-studio { --studio-view-height:clamp(305px,calc(100dvh - 310px),75vw); }
+#app[data-lab-focus] .workspace-grid, #app[data-lab-focus] .projection-side {scroll-margin-top:55px;}
+@media(max-width:1199px) {
+  #app .workspace-grid, #app .projection-side {scroll-margin-top:66px;}
+}
+@media(max-width:1000px) {
+  #app .workspace.projection-studio .view-settings button {padding:.35rem .44rem;}
+  #app .workspace.projection-studio .projection-footer {font-size:.74rem;}
+}
+@media(max-width:760px) {
+  #app .main-content:has(> .projection-studio) {padding-top:.78rem;}
+  #app .main-content > .page-heading:has(~ .projection-studio) {margin-bottom:.72rem;}
+  #app .main-content > .page-heading:has(~ .projection-studio) .heading-action {width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.28rem;}
+  #app .main-content > .page-heading:has(~ .projection-studio) .heading-action button {font-size:.8rem; min-height:38px; padding:.42rem .08rem;}
+  #app .main-content > .page-heading .lab-more {display:block; order:3;}
+  #app .main-content > .page-heading .heading-action [data-action="save-lab"] {order:2;}
+  #app .main-content > .page-heading:has(~ .projection-studio) .heading-action:has(.lab-more[aria-expanded=false]) :is([data-action="workshop-model"],[data-action="contour-model"],[data-action="write-observation"]){display:none;}
+  #app .main-content > .page-heading:has(~ .projection-studio) .heading-action :is([data-action="workshop-model"],[data-action="contour-model"],[data-action="write-observation"]) {order:4; grid-column:span 2;}
+  #app .lab-seat {display:grid; grid-template-columns:minmax(0,1fr); gap:.6rem; padding:.7rem .9rem;}
+  #app .lab-seat p {font-size:.88rem;}
+  #app .lab-seat .seat-controls {display:flex; gap:.7rem;}
+  #app .lab-seat .seat-modes {width:46%;}
+  #app .lab-seat .seat-track {flex:auto; min-width:0; gap:.35rem;}
+  #app .lab-seat .seat-modes button {font-size:.8rem; padding:.24rem .06rem;}
+  #app .workspace.projection-studio .workspace-grid {grid-template-columns:minmax(0,1fr);}
+  #app .workspace.projection-studio .workspace-bar {flex-direction:column; padding:.52rem .8rem; align-items:flex-start; gap:.25rem;}
+  #app .workspace.projection-studio .workspace-bar .toggle-group {flex-wrap:wrap; gap:.1rem .7rem; font-size:.79rem;}
+  #app .workspace.projection-studio .workspace-bar .bar-title {font-size:1rem;}
+  #app .projection-studio .lab-touch-panes {display:grid; grid-template-columns:1fr .8fr .9fr 1fr; gap:.22rem; padding:.38rem .46rem;}
+  #app .projection-studio .lab-touch-panes button {font-size:.82rem; min-height:37px; padding:.3rem .05rem;}
+  #app .workspace.projection-studio .view-settings {gap:.32rem; padding:.4rem .25rem;}
+  #app .workspace.projection-studio .projection-footer {flex-wrap:wrap; gap:.2rem .72rem; padding:.4rem .25rem; min-height:36px;}
+  #app .workspace.projection-studio .projection-wrap > svg {inset:31px 1px 0; width:calc(100% - 2px); height:calc(100% - 31px);}
+  #app .workspace.projection-studio .projection-wrap svg text {font-size:16px;}
+  #app .workspace.projection-studio .projection-wrap svg text[font-size="16"] {font-size:18px;}
+  #app .workspace.projection-studio .animation-bar {padding:.42rem .54rem; gap:.38rem .42rem;}
+  #app .workspace.projection-studio .animation-bar :is(button,select) {font-size:.8rem; min-height:37px; padding:.35rem .47rem;}
+  #app .workspace.projection-studio .animation-bar .anim-track {min-width:4rem;}
+  #app .workspace.projection-studio .lab-correspondence .rule-strip {gap:.22rem; padding:.45rem;}
+  #app .workspace.projection-studio .rule-strip .rule-item {padding:.4rem .08rem;}
+  #app .workspace.projection-studio .rule-strip .rule-item .rule-symbol {display:none;}
+  #app .workspace.projection-studio .rule-strip .rule-item small {font-size:.65rem;}
+  #app .lab-point-sliders:not([hidden]) {grid-template-columns:1fr;}
+  #app .workspace.projection-studio[data-lab-pane="compare"] :is(.scene-side,.projection-side) {display:block;}
+  #app .workspace.projection-studio[data-lab-pane="compare"] .scene-container {height:clamp(198px,29dvh,280px);}
+  #app .workspace.projection-studio[data-lab-pane="compare"] .projection-wrap {height:clamp(238px,min(78vw,36dvh),360px);}
+  #app .workspace.projection-studio[data-lab-pane="compare"] :is(.scene-hint,.view-settings,.projection-footer) {display:none;}
+  #app[data-lab-focus] > main .main-content {padding:.32rem .36rem 1rem;}
+  #app[data-lab-focus] > main .topbar {padding:.25rem .6rem;}
+  #app[data-lab-focus] .main-content > :is(.lab-seat,.beginner-entry) {padding:.2rem .5rem;}
+  #app[data-lab-focus] .lab-seat .seat-controls {gap:.68rem;}
+  #app[data-lab-focus] .lab-seat .seat-modes {width:45%;}
+  #app[data-lab-focus] .workspace.projection-studio .workspace-bar {padding:.3rem .64rem;}
+  #app[data-lab-focus] .workspace.projection-studio .workspace-bar > div:first-child {display:none;}
+  #app[data-lab-focus] .workspace.projection-studio .lab-touch-panes button {min-height:32px;}
+  #app[data-lab-focus] .workspace.projection-studio[data-lab-pane="compare"] .scene-container {height:clamp(183px,calc(44dvh - 109px),350px);}
+  #app[data-lab-focus] .workspace.projection-studio[data-lab-pane="compare"] .projection-wrap {height:clamp(211px,calc(56dvh - 139px),435px);}
+}
+@media(max-width:430px) {
+  #app .topbar:has([data-focus-lab]:not([hidden])) .top-right {gap:.15rem;}
+  #app .topbar [data-focus-lab] {padding-inline:.52rem;}
+  #app .topbar [data-focus-lab] svg {display:none;}
+  #app .workspace.projection-studio .scene-side .panel-title {display:none;}
+}
+@media(max-width:380px) {
+  #app .topbar:has([data-focus-lab]:not([hidden])) #course-reference {font-size:.75rem;}
+  #app .workspace.projection-studio .rule-strip .rule-item small {font-size:.58rem;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .projection-wrap [data-projection-rule] path:last-child {animation:vw-trace-projection 2s linear 2;}
+}
+
+#app > main > .main-content:has(> .workspace.projection-studio .animation-bar) {padding-top:1.08rem;}
+#app[data-lab-focus] > main > .main-content:has(> .workspace.projection-studio .animation-bar) {padding-top:.55rem;}
+@media(max-width:760px) {
+  #app > main > .main-content:has(> .workspace.projection-studio .animation-bar) {padding-top:.72rem;}
+  #app .lab-seat .seat-modes {flex:0 0 max(7rem,46%);}
+  #app .lab-seat .seat-modes button {white-space:nowrap; min-width:0;}
+}
+@media(max-width:360px) {
+  #app:not([data-lab-focus]) .lab-seat .seat-controls {display:grid; grid-template-columns:minmax(0,1fr); gap:.25rem;}
+  #app:not([data-lab-focus]) .lab-seat .seat-modes {width:100%;}
+  #app .lab-seat .seat-modes button {font-size:.76rem;}
+  #app .workspace.projection-studio .workspace-bar .toggle-group {gap:.1rem .43rem; font-size:.74rem;}
+}

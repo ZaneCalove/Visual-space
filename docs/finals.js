@@ -31,12 +31,12 @@ function cleanReview(raw){
   };
 }
 
-function readReview(store=globalThis.localStorage){
-  try{return cleanReview(JSON.parse(store.getItem(finalsReviewKey)));}
+function readReview(store){
+  try{return cleanReview(JSON.parse((store??globalThis.localStorage).getItem(finalsReviewKey)));}
   catch{return cleanReview(null);}
 }
 
-export function mergeFinalsReview(incoming,{replace=false,store=globalThis.localStorage}={}){
+export function mergeFinalsReview(incoming,{replace=false,store}={}){
   const restored=cleanReview(incoming);
   if(replace)return restored;
   const current=readReview(store);
@@ -44,7 +44,7 @@ export function mergeFinalsReview(incoming,{replace=false,store=globalThis.local
   return {...newest,checked:[...new Set([...current.checked,...restored.checked])]};
 }
 
-export function finalsRecentActivity(store=globalThis.localStorage){
+export function finalsRecentActivity(store){
   const review=readReview(store);
   const recent=pathIndex.get(review.last);
   return recent?{address:recent.address,title:recent.unit.title,label:`期末备考 · 第 ${recent.chapter.number} 章`,at:review.at}:null;

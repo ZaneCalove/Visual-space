@@ -24,6 +24,9 @@ createServer(async (req,res) => {
     const path = new URL(req.url, 'http://127.0.0.1').pathname;
     if (path === '/' || path === base.slice(0,-1)) return res.writeHead(302,{Location:base}).end();
     const key = path === base ? base+'index.html' : path;
+    // Discover newly created public modules on the first reload, still using
+    // the allowlisted directory walk instead of resolving request paths.
+    if (!routes.has(key) && key.startsWith(base) && mime[extname(key)]) await index(root,base);
     if (!routes.has(key)) return res.writeHead(404).end();
     const data = await readFile(routes.get(key));
     res.writeHead(200,{'Content-Type':mime[extname(key)]+'; charset=utf-8',

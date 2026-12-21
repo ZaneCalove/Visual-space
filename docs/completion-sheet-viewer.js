@@ -178,7 +178,7 @@ export function mountSheetViewer(host, model) {
   if (typeof WebGL2RenderingContext === 'undefined') return mountCanvasViewer(host, model);
   let viewer;
   try {
-    viewer = new ModelViewer(host, model);
+    viewer = new ModelViewer(host, model, {study:true});
   } catch {
     host.replaceChildren();
     return mountCanvasViewer(host, model);
