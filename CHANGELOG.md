@@ -2,6 +2,12 @@
 
 此处记录会影响学习者和维护者的变化。网站底部的「关于与反馈」显示当前提交编号，可与[发布历史](https://github.com/ZaneCalove/Visual-space/actions/workflows/check.yml)对照。
 
+## 2026-12-27 · 三面展开、辅助视向与步骤分享
+
+- [三面投影展开](https://zanecalove.github.io/Visual-space/#unfold)可拖动、慢放、合起并追踪 A 点。支持从投影实验室打开当前模型，也能把开槽体上的同一点带到 OX 读数。
+- [正看作图面](https://zanecalove.github.io/Visual-space/#measure/slope/top/3/aux)让立体上的 AB 直接显出实长，一键回到原来的视角。三视图和导出的 SVG 改用小写投影标记，重影时给较远的点加括号。修复切换观察方向后部分设备上实体偶尔消失的问题。
+- 两个公开示例可收藏或分享当前步骤。私有模型、工程和文件名不写入链接。新增投影面旋转、辅助视向、书签恢复和非法参数的回归测试。
+
 ## 2026-12-27 · 实长与倾角、立体分层和 OX 读数
 
 - [实长与倾角](https://zanecalove.github.io/Visual-space/#measure)用课件中的侧平线演示直角三角形法。可以在立体和三视图上选点，拆开重影，输入坐标，播放作图并下载 SVG。投影实验室可用当前模型测量或直接选一条实体棱。

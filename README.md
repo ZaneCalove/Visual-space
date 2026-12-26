@@ -10,9 +10,13 @@
 
 先打开[挖槽实验](https://zanecalove.github.io/Visual-space/#home/seat/3)，把槽深从 3 格拖到 4 格，再拖到 5 格。俯视图里的方框一直没变，主视图里却先多出一条虚线，随后又消失了。点「放大看图解」跟着 A 点对齐三幅图，再点「在实验室观察」，用刚才的槽深[继续转动模型](https://zanecalove.github.io/Visual-space/#lab/seat/3)。
 
+### 从左边看，图怎么跑到了右边？
+
+打开[三面投影展开](https://zanecalove.github.io/Visual-space/#unfold)，把右边的侧面想象成一扇门。从物体左侧看，轮廓落在这扇门上。停在[水平面刚放下的一刻](https://zanecalove.github.io/Visual-space/#unfold/100/2.25)，点「打开 W」，看它绕 OZ 向右转。再点「正对图纸」，沿橙色折线看俯视图和左视图怎样共用同一段宽度。想让同学从这里看起，可以点「分享这一步」。
+
 ### 同一条斜棱，怎么会量出三个长度？
 
-[实长与倾角](https://zanecalove.github.io/Visual-space/#measure)把期末备考第 2 章的例题放到斜面体上。主视图里量出 5 mm，俯视图里量出 12 mm，左视图里量出 13 mm。点「播放作图」，看怎样把少掉的高度补回来。还可以在[投影实验室](https://zanecalove.github.io/Visual-space/#lab)里用自己的模型选点测量。
+[实长与倾角](https://zanecalove.github.io/Visual-space/#measure)把期末备考第 2 章的例题放到斜面体上。主视图里量出 5 mm，俯视图里量出 12 mm，左视图里量出 13 mm。点「播放作图」，看怎样把少掉的高度补回来。再[正看作图面](https://zanecalove.github.io/Visual-space/#measure/slope/top/3/aux)，对照立体上的斜棱和图上的绿色斜边。还可以在[投影实验室](https://zanecalove.github.io/Visual-space/#lab)里用自己的模型选点测量。
 
 [![用俯视图投影长 12 mm 和高度差 5 mm 作直角三角形，得到实长 13 mm](./handbook/measure.svg)](https://zanecalove.github.io/Visual-space/#measure)
 
@@ -42,11 +46,14 @@
 | 我想弄清楚 | 可以动手试的操作 | 入口 |
 | --- | --- | --- |
 | 怎样对齐三幅图 | 对照 OX 轴，跟踪一个点和一条棱，理解长对正、高平齐、宽相等 | [三视图入门](https://zanecalove.github.io/Visual-space/#start) · [投影实验室](https://zanecalove.github.io/Visual-space/#lab) |
+| 怎样从投影求实长 | 选定两个端点，把另一幅图里的坐标差补到直角三角形上，正对作图面检查 | [实长与倾角](https://zanecalove.github.io/Visual-space/#measure) · [三面展开](https://zanecalove.github.io/Visual-space/#unfold) |
 | 已知两幅图，第三幅怎么画 | 上传或绘制两幅视图，比较候选立体，继续割补 | [两视图补全](https://zanecalove.github.io/Visual-space/#completion) |
 | 改变立体后，哪几条线会动 | 增减方块、调整高度、局部切除材料，再检查投影 | [模型定制](https://zanecalove.github.io/Visual-space/#builder) · [制图工具](https://zanecalove.github.io/Visual-space/#workshop) |
 | 平面切圆柱和两曲面相交有什么不同 | 移动切平面，再对照两个实体的交线和可见部分 | [截交线](https://zanecalove.github.io/Visual-space/#workshop/contour) · [相贯线](https://zanecalove.github.io/Visual-space/#intersection) |
 | 怎么把书上的概念和图形联系起来 | 从知识点跳到演示，按章节复习，观察斜切碰到顶面的变化 | [课程讲义](https://zanecalove.github.io/Visual-space/#course) · [期末备考](https://zanecalove.github.io/Visual-space/#finals) · [圆柱截交线](https://zanecalove.github.io/Visual-space/#finals/ch3/cylinder-section) |
 | 怎样接着上次学 | 重新打开工程，查看进度，导出或恢复备份 | [我的工程](https://zanecalove.github.io/Visual-space/#projects) · [我的进步](https://zanecalove.github.io/Visual-space/#progress) |
+
+[对照 FreeCAD 和 Onshape 的设计说明](./handbook/COMPARISON.md)记录了这些演示要解决的读图问题、验证方法和适用范围。
 
 ## 两个网址，怎样更新？
 

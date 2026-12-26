@@ -1,0 +1,138 @@
+#app .workspace.projection-studio .animation-bar [data-fold-current] {
+  background:#edf4ff;color:#154eb1;border:1px solid #c5d9fc;font-weight:650;
+}
+#app .workspace.projection-studio .animation-bar [data-fold-current]:hover {background:#e0ecff;}
+body:has(dialog.fold-dialog[open]) {overflow:hidden;}
+dialog.fold-dialog {
+  width:min(1180px,calc(100% - 36px));max-width:100%;height:auto;max-height:calc(100dvh - 36px);
+  margin:auto;padding:clamp(15px,2vw,27px);position:fixed;inset:0;border-radius:24px;border:none;
+  overflow:auto;overscroll-behavior:contain;background:var(--vw-canvas);color:var(--vw-ink);
+  box-shadow:0 28px 110px #10285655;
+}
+dialog.fold-dialog::backdrop {background:#0d1d3480;backdrop-filter:blur(6px);}
+.fold-lab {max-width:1350px;margin-inline:auto;color:var(--vw-ink);font-variant-numeric:tabular-nums;}
+.fold-lab :is(section,div,input,button,select,aside){box-sizing:border-box;min-width:0;}
+.fold-lab :is(h1,h2,p) {margin:0;color:var(--vw-ink);line-height:1.5;letter-spacing:normal;}
+.fold-lab p {font-size:.96rem;color:var(--vw-muted);line-height:1.73;}
+.fold-lab a {color:var(--vw-accent-deep);font-weight:600;text-decoration:none;}
+.fold-lab a:hover {text-decoration:underline;}
+.fold-lab button,.fold-lab .fold-header a,.fold-lab select {
+  padding:.44rem .78rem;display:inline-flex;justify-content:center;align-items:center;white-space:normal;
+  background:white;border:1px solid var(--vw-border);border-radius:11px;box-shadow:none;
+  color:#214369;font:inherit;line-height:1.45;font-size:.9rem;font-weight:600;cursor:pointer;min-height:37px;
+}
+.fold-lab button:not(:disabled):hover {background:#edf5ff;color:var(--vw-accent-deep);border-color:#a2c5ff;}
+.fold-lab button:disabled {opacity:.5;cursor:default;}
+.fold-lab button[aria-pressed=true] {background:#ebf3ff;color:#154dae;border-color:#95baff;}
+.fold-lab .fold-header :is(button,a),.fold-lab .fold-play {
+  color:#fff;border-color:transparent;background:var(--vw-accent);
+}
+.fold-lab .fold-header :is(button,a):hover,.fold-lab .fold-play:not(:disabled):hover {color:white;background:var(--vw-accent-deep);text-decoration:none;}
+.fold-lab :is(button,input,a,select,.fold-stage):focus-visible {outline:3px solid #4181ec;outline-offset:2px;}
+.fold-lab .fold-header,.fold-lab .fold-toolbar,.fold-lab .fold-hint,.fold-lab .fold-controls,.fold-lab .fold-links {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem;justify-content:space-between;
+}
+.fold-lab .fold-header {margin-bottom:1.05rem;}
+.fold-lab .fold-header :is(h1,h2) {font-size:clamp(1.55rem,2vw,2.15rem);font-weight:730;letter-spacing:-.035em;line-height:1.35;}
+.fold-lab .fold-header p {margin-top:.2rem;}
+.fold-lab .fold-body {
+  background:#fff;border:1px solid var(--vw-border);border-radius:22px;overflow:clip;
+  box-shadow:var(--desk-shadow);display:grid;grid-template-columns:minmax(0,1.98fr) minmax(292px,1fr);
+}
+.fold-lab .fold-main {display:flex;flex-direction:column;justify-content:center;align-self:stretch;background:linear-gradient(165deg,#fff,#f6faff);}
+.fold-lab .fold-toolbar {padding:.78rem 1.1rem;color:#40597a;font-size:.88rem;justify-content:flex-end;}
+.fold-lab .fold-toolbar strong {font-size:1rem;color:var(--vw-ink);margin-right:auto;max-width:100%;overflow-wrap:anywhere;}
+.fold-lab .fold-toolbar label {display:inline-flex;align-items:center;gap:.32rem;cursor:pointer;}
+.fold-lab .fold-toolbar input {margin:0;accent-color:#225cd6;width:1rem;height:1rem;}
+.fold-lab .fold-toolbar button,.fold-lab .fold-hint button {padding:.36rem .55rem;min-height:34px;font-size:.85rem;}
+.fold-lab .fold-stage {position:relative;width:100%;aspect-ratio:680 / 480;touch-action:none;user-select:none;cursor:grab;isolation:isolate;}
+.fold-lab .fold-stage:active {cursor:grabbing;}
+.fold-lab .fold-stage :is(canvas,svg) {position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;}
+.fold-lab .fold-stage canvas[hidden],.fold-lab .fold-no-dashes [data-fold-hidden],.fold-lab [hidden] {display:none;}
+.fold-lab .fold-hint {padding:.5rem 1rem .64rem;font-size:.87rem;color:var(--vw-muted);}
+.fold-lab .fold-hint button {border:0;color:#164da8;background:transparent;}
+.fold-lab .fold-time {padding:.82rem 1.05rem 1.1rem;border-top:1px solid var(--vw-border);background:#fff;}
+.fold-lab .fold-controls {flex-wrap:nowrap;gap:.48rem;}
+.fold-lab input[type=range] {accent-color:var(--vw-accent);height:34px;margin:0;flex:1;cursor:ew-resize;}
+.fold-lab select {padding:.38rem .45rem;}
+.fold-lab .fold-stops {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin-top:.65rem;}
+.fold-lab .fold-stops button {padding:.42rem .15rem;gap:.32rem;font-size:.86rem;}
+.fold-lab .fold-stops span {font-size:.8rem;color:var(--vw-muted);}
+.fold-lab .fold-explain {padding:clamp(1rem,1.45vw,1.7rem);background:#fff;border-left:1px solid var(--vw-border);}
+.fold-lab .fold-summary h2 {font-size:clamp(1.16rem,1.5vw,1.48rem);font-weight:680;line-height:1.45;margin-bottom:.5rem;}
+.fold-lab .fold-angles {display:grid;gap:.55rem;margin:1.05rem 0;}
+.fold-lab .fold-angles div {display:grid;grid-template-columns:2rem 3.6rem 1fr auto;align-items:center;gap:.45rem;color:#445974;font-size:.88rem;}
+.fold-lab .fold-angles b {display:grid;place-items:center;width:2rem;height:2rem;border-radius:10px;}
+.fold-lab .fold-angles strong {font-size:.92rem;color:var(--vw-ink);}
+.fold-lab .fold-read {background:#eff5ff;border-radius:15px;padding:1rem;}
+.fold-lab .fold-read p {color:#244578;font-size:.94rem;}
+.fold-lab .fold-read label {display:grid;grid-template-columns:1fr auto;align-items:center;gap:.24rem;margin-top:.7rem;font-size:.9rem;font-weight:620;}
+.fold-lab .fold-read output {font-size:.87rem;color:var(--vw-accent-deep);}
+.fold-lab .fold-read input {grid-column:1/-1;width:100%;}
+.fold-lab .fold-read small,.fold-lab .fold-note {display:block;font-size:.85rem;line-height:1.7;color:#445b79;}
+.fold-lab .fold-note {margin-top:.78rem;}
+.fold-lab .fold-links {justify-content:center;gap:.82rem 1.65rem;margin:1.28rem auto .56rem;font-size:.91rem;}
+.fold-lab .fold-actions {display:flex;align-items:center;gap:.54rem;flex-wrap:wrap;}
+.fold-lab .fold-header [data-demo-share] {background:#fff;color:#164da8;border-color:#c9dafa;}
+.fold-lab .fold-header [data-demo-share]:hover {background:#eff5ff;color:#164da8;border-color:#b4ccf6;}
+:is(.measure-lab,.fold-lab) .demo-share:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.52rem;align-items:center;
+  border:1px solid #c8daf8;background:#fff;border-radius:16px;padding:.9rem 1rem;margin-bottom:1rem;
+}
+:is(.measure-lab,.fold-lab) .demo-share :is(p,span){grid-column:1/-1;font-size:.9rem;}
+:is(.measure-lab,.fold-lab) .demo-share span {color:#14675c;}
+:is(.measure-lab,.fold-lab) .demo-share span:empty {display:none;}
+:is(.measure-lab,.fold-lab) .demo-share input {width:100%;min-width:0;min-height:39px;font:inherit;font-size:.9rem;padding:.45rem .55rem;background:#f7faff;color:#20416c;border:1px solid #d7e2f1;border-radius:9px;}
+@media(max-width:760px){
+  .measure-lab .ml-tools:has([data-demo-share]){display:grid;grid-template-columns:1fr 1.2fr;gap:.35rem;}
+  .measure-lab .ml-tools:has([data-demo-share]) a {grid-column:1/-1;}
+  .measure-lab .ml-tools:has([data-demo-share]) button {padding-inline:.2rem;}
+  :is(.measure-lab,.fold-lab) .demo-share:not([hidden]) {padding:.7rem;}
+}
+@media(min-width:851px) and (max-height:830px) {
+  #app > main .main-content:has(> .fold-lab) {padding-top:1rem;}
+  .fold-lab .fold-header {margin-bottom:.7rem;}
+  .fold-lab .fold-toolbar {padding-block:.55rem .28rem;}
+  .fold-lab .fold-time {padding-block:.6rem .75rem;}
+  .fold-lab .fold-hint {padding-block:.2rem .4rem;}
+  .fold-lab .fold-explain {padding:1rem;}
+  .fold-lab .fold-angles {margin:.75rem 0;gap:.38rem;}
+  .fold-lab .fold-read {padding:.82rem;}
+  .fold-lab .fold-note {margin-top:.5rem;}
+}
+@media(max-width:1040px) {
+  .fold-lab .fold-stops span {display:none;}
+  .fold-lab .fold-stops button {font-size:.82rem;}
+  .fold-lab .fold-hint,.fold-lab .fold-time,.fold-lab .fold-toolbar {padding-inline:.78rem;}
+  .fold-lab .fold-hint {gap:.18rem;}
+}
+@media(max-width:850px) {
+  .fold-lab .fold-body {grid-template-columns:1fr;}
+  .fold-lab .fold-explain {border-top:1px solid var(--vw-border);border-left:none;}
+  .fold-lab .fold-stage {max-width:630px;align-self:center;}
+  .fold-lab .fold-toolbar label {min-height:38px;}
+}
+@media(max-width:760px) {
+  dialog.fold-dialog {width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;padding:.78rem;border-radius:0;}
+  .fold-lab .fold-body {border-radius:16px;}
+  .fold-lab .fold-header {margin-bottom:.68rem;}
+  .fold-lab .fold-header p {font-size:.88rem;}
+  .fold-lab .fold-header :is(button,a) {font-size:.88rem;padding:.37rem .73rem;min-height:38px;}
+  .fold-lab .fold-toolbar {font-size:.83rem;padding:.5rem .66rem;gap:.4rem .52rem;}
+  .fold-lab .fold-toolbar strong {font-size:.9rem;}
+  .fold-lab .fold-hint {font-size:.82rem;padding:.33rem .6rem;}
+  .fold-lab .fold-hint span {flex:1;}
+  .fold-lab .fold-controls {flex-wrap:wrap;gap:.3rem;}
+  .fold-lab .fold-controls input {order:-1;flex:1 0 100%;width:100%;}
+  .fold-lab .fold-controls button {min-height:39px;flex:auto;}
+  .fold-lab .fold-controls select {min-height:39px;}
+  .fold-lab .fold-time {padding:.25rem .63rem .69rem;}
+  .fold-lab .fold-stops {gap:.25rem;margin-top:.4rem;}
+  .fold-lab .fold-stops button {font-size:.79rem;min-height:40px;padding:.44rem .03rem;}
+  .fold-lab .fold-links {display:grid;justify-content:start;}
+}
+@media(max-width:350px){
+  .fold-lab .fold-stops {grid-template-columns:1fr 1fr;}
+  .fold-lab .fold-controls :is(button,select) {font-size:.83rem;}
+  .fold-lab .fold-toolbar {gap:.16rem .4rem;}
+}

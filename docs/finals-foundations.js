@@ -236,7 +236,7 @@ export const finalsFoundations = [
           {wrong:'把两条空间平行线的积聚点还说成两条投影直线。',fix:'判断平行关系前，核对这幅图中是否仍有可比较的非积聚投影。'},
         ],
         checks:['能区分真实性、积聚性和倾斜时的缩短。','能说出量取正投影线长至少需要知道的一项方向条件。'],
-        links:[{label:'比较同一线段在三个方向的投影',href:'#course/point-line-plane?lab=linked-line'}],
+        links:[{label:'把三个投影面展开成一张图',href:'#unfold'},{label:'比较同一线段在三个方向的投影',href:'#course/point-line-plane?lab=linked-line'}],
       },
       {
         id:'point-two-to-three',
@@ -264,7 +264,7 @@ export const finalsFoundations = [
           {wrong:'直接把主视的 10 mm 高度当作俯视宽度。',fix:'左视高从主视传，左视宽从俯视传。'},
         ],
         checks:['能从任意两组合法坐标恢复第三投影。','能解释 Y 或 Z 等于 0 时生成的相应投影为何在 OX 上。'],
-        links:[{label:'移动槽底点，读 OX 上下的距离',href:'#lab/intro/ox'},{label:'动手移动正负坐标',href:'#course/first-angle?lab=linked-point'},{label:'重看开槽体的三等关系',href:'#start/alignment'}],
+        links:[{label:'跟着 A 点展开三个投影面',href:'#unfold'},{label:'移动槽底点，读 OX 上下的距离',href:'#lab/intro/ox'},{label:'动手移动正负坐标',href:'#course/first-angle?lab=linked-point'},{label:'重看开槽体的三等关系',href:'#start/alignment'}],
       },
       {
         id:'relative-and-overlap',

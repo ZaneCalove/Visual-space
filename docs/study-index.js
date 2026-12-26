@@ -4,6 +4,7 @@ import {courseSections,parseCourseAddress} from './course-address.js';
 import {finalsChapters,readFinalsAddress,findFinalsTopics} from './finals.js?v=20261208-v32';
 import {TOPICS} from './questions.js';
 import {beginnerSteps,readBeginnerLabAddress,readBeginnerPathAddress} from './beginner-path.js?v=20261130-site-flow-v25';
+import {readDemoAddress} from './demo-links.js';
 import {seatAddress,seatModel} from './seat-lab.js';
 
 // Only public, reproducible routes enter the search and bookmark indexes.
@@ -22,6 +23,7 @@ export function quickLessonIndex(address){
 const entries=[
   ['home','首页台阶座实验','拖动台阶座，改变盲槽和通孔，看虚线在哪里出现。','同形异体 同轮廓 盲槽 台阶座 方槽 通孔'],
   ['start','三视图入门','从观察方向开始，用开槽体一步步学会三视图。','新手 初学者 零基础 投影入门'],
+  ['unfold','三面投影展开','让 H 面绕 OX 向下转，W 面绕 OZ 向右转。拖动进度条，跟住同一个投影点。','展开动画 三面展开 投影面 投影体系 空间三面 水平面 侧面 正面 VHW 三面投影图'],
   ['measure','实长与倾角','在斜面体上选两点，分步画直角三角形，看同一条线在三幅图中有多长。','量长度 斜棱 量距 测距 坐标差 直角三角形法 投影长 AB 倾斜角 度量 积聚 侧平线'],
   ['lab','投影实验室','转动立体，播放三视图生成动画，追踪点、棱线和面。','三维模型 放大 3D 隐藏线 视角 导入模型 STL OBJ JSON'],
   ['completion/example','两视图补全 · 台阶座示例','直接打开示例图，对照三个候选立体和补出的俯视图。','两视图 一图多解 反推 候选立体 补第三视图'],
@@ -66,6 +68,8 @@ const finalsItem=({chapter,unit,address})=>({address,kind:'finals',title:unit?.t
 export function studyTarget(address) {
   if(typeof address!=='string'||address.length>240||!address)return null;
   if(byAddress.has(address))return byAddress.get(address);
+  const demo=readDemoAddress(address);
+  if(demo)return {address,kind:'tools',title:demo.title,description:demo.description};
   const seat=seatAddress(address);
   if(seat)return {address,kind:'tools',title:seatModel(seat.depth).name,description:seat.page==='home'?'首页台阶座实验':'投影实验室 · 台阶座对照'};
   if(address.startsWith('course/')){
@@ -110,6 +114,7 @@ function completionIntent(value){
   return target?[null,'两视图补全',routes[target],'complete-third-view']:null;
 }
 const meanings=[
+  [/三面投影|投影面.*展开|三面.*展开|展开.*投影|投影.*展开|展开动画|展开h面|展开w面|绕o[xz]/,'三面投影','unfold','point-two-to-three'],
   [/ox|投影轴|轴上[下方面]|轴下方|上下对应/,'OX','lab/intro/ox','point-two-to-three','first-angle?section=concepts&item=concept-4'],
   [/长对[正齐]|高平齐|宽相等|三等关系|怎么对齐|45[度°]?转/,'三等关系','lab/intro/alignment','three-view-directions','first-angle?section=concepts&item=concept-3'],
   [/左视.*右|俯视.*下|第一角|第三角|投影方向/,'第一角投影','lab/intro/directions','three-view-directions'],

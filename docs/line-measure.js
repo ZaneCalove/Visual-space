@@ -32,6 +32,16 @@ export function measureSegment(a,b) {
   return {a:position(a),b:position(b),delta,length,views};
 }
 
+// Face the plane through AB and its perpendicular foot C. A→C becomes
+// screen right, C→B screen up. Degenerate triangles keep a stable normal.
+export function auxiliaryBasis(segment,view){
+  if(!segment.length)return null;
+  const right=axes.map(k=>k===view.lost?0:view.projected?(segment.b[k]-segment.a[k])/view.projected:Number(k===view.keep[0]));
+  const up=axes.map(k=>k===view.lost?(segment.b[k]<segment.a[k]?-1:1):0);
+  const eye=[right[1]*up[2]-right[2]*up[1],right[2]*up[0]-right[0]*up[2],right[0]*up[1]-right[1]*up[0]];
+  return {right,up,eye};
+}
+
 const kindName={same:'两点重合',point:'积聚为点',parallel:'显实长',shortened:'投影缩短'};
 export function measuresFor(model){
   const scale=Number.isFinite(model.mmPerUnit)&&model.mmPerUnit>0?model.mmPerUnit:1;
@@ -50,7 +60,7 @@ export function measureExplanation(segment,view,units){
   const value=units.length;
   const short=kindName[kind],tilt=units.angle(angle);
   const title=kind==='same'?'A、B 是同一点':kind==='point'?`AB 垂直于 ${plane} 面`:
-    kind==='parallel'?`AB 平行于 ${plane} 面`:`AB 与 ${plane} 面的夹角 ${symbol} 为 ${tilt}`;
+    kind==='parallel'?(segment.a[lost]===0?`AB 在 ${plane} 面内`:`AB 平行于 ${plane} 面`):`AB 与 ${plane} 面的夹角 ${symbol} 为 ${tilt}`;
   const line=kind==='same'?'线段长度为零，没有确定的直线方向，倾角无定义。把 B 移开再看。':
     kind==='point'?`沿 AB 的方向看，两个端点叠在一起。${name}只剩一个点，实长就等于${difference}。`:
     kind==='parallel'?`两点的 ${lost.toUpperCase()} 坐标相等，${name}没有丢掉长度，直接量就是实长。`:

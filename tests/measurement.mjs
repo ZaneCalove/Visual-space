@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {measureSegment,measurementPlanes,controlExamples,measuresFor,triangleGraphic,measureExplanation} from '../docs/line-measure.js';
+import {auxiliaryBasis,measureSegment,measurementPlanes,controlExamples,measuresFor,triangleGraphic,measureExplanation} from '../docs/line-measure.js';
 import {measureProjection,spatialGuide,drawingGuide,drawingCandidates,measureSheet} from '../docs/measure-drawing.js';
 import {createProjectionInspection,layoutFor} from '../docs/projection-inspector.js';
 import {MODELS,getProjectionData,projectionSVG} from '../docs/engine.js';
@@ -32,6 +32,12 @@ assert.equal(horizontal.views[0].kind,'parallel');
 assert.equal(horizontal.views[2].kind,'point');
 const layout=layoutFor({dataset:{projectionScale:10,projectionOx:330,projectionOy:216,projectionGap:24}});
 assert.deepEqual(layout.map('front',slope.views[0].project(slope.a)),[226,167]);
+const stacked=drawingGuide(vertical,vertical.views[1],layout,units);
+assert.match(stacked,/>b\(a\)</);assert.doesNotMatch(stacked,/A=B/);
+const swapped=measureSegment(vertical.b,vertical.a);
+assert.match(drawingGuide(swapped,swapped.views[1],layout,units),/>a\(b\)</);
+const inH=measureSegment(origin,at(1,1,0));
+assert.match(measureExplanation(inH,inH.views[1],units).title,/在 H 面内/);
 assert.deepEqual(layout.map('top',slope.views[1].project(slope.a)),[226,240]);
 assert.deepEqual(layout.map('left',slope.views[2].project(slope.a)),[354,167]);
 assert.equal(drawingCandidates(points,measurementPlanes,layout,[2,7],5),null);
@@ -85,6 +91,16 @@ for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(let k=-3;k<=3;k++){
       assert.equal(v.angle,reverse.views[n].angle);
       if(!v.projected)assert.equal(v.angle,90);
       if(!v.missing)assert.equal(v.angle,0);
+    }
+    const basis=auxiliaryBasis(s,v);
+    if(!s.length)assert.equal(basis,null);
+    else{
+      const dot=(a,b)=>a.reduce((sum,t,n)=>sum+t*b[n],0);
+      const {right,up,eye}=basis;
+      for(const axis of [right,up,eye])close(dot(axis,axis),1);
+      close(dot(right,up),0);close(dot(right,eye),0);close(dot(up,eye),0);
+      close(dot([i,j,k],eye),0);
+      close(dot([i,j,k],right),v.projected);close(dot([i,j,k],up),v.missing);
     }
     const overlays=drawingGuide(s,v,layout,units)+spatialGuide(s,v,3,p=>[10*p.x+p.y,100-7*p.z],230,180);
     assert.doesNotMatch(overlays,/NaN|Infinity|undefined/);

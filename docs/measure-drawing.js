@@ -14,12 +14,12 @@ const svgTag=(a,b,name,c,w,h,size)=>{
   if(v<16||v>h-6)v=a[1]+(v<16?1:-1)*size;
   return label([limit(u,16,w-16),limit(v,16,h-7)],name,c,size);
 };
-function endpoints(a,b,w,h,{size=16,merged=false,near=false}={}){
-  if(merged)return dot(a,red,size*.44)+dot(a,navy,size*.21)+svgTag(a,b,'A=B',navy,w,h,size);
-  if(near||distance(a,b)<size*.62){
-    return dot(a,navy,size*.32)+dot(b,red,size*.26)+svgTag(a,[a[0]+1,a[1]],'A',navy,w,h,size)+svgTag(b,[b[0]-1,b[1]],'B',red,w,h,size);
+function endpoints(a,b,w,h,{size=16,merged=false,names=['A','B'],together='A=B'}={}){
+  if(merged)return dot(a,red,size*.44)+dot(a,navy,size*.21)+svgTag(a,b,together,navy,w,h,size);
+  if(distance(a,b)<size*.62){
+    return dot(a,navy,size*.32)+dot(b,red,size*.26)+svgTag(a,[a[0]+1,a[1]],names[0],navy,w,h,size)+svgTag(b,[b[0]-1,b[1]],names[1],red,w,h,size);
   }
-  return dot(a,navy,size*.32)+dot(b,red,size*.32)+svgTag(a,b,'A',navy,w,h,size)+svgTag(b,a,'B',red,w,h,size);
+  return dot(a,navy,size*.32)+dot(b,red,size*.32)+svgTag(a,b,names[0],navy,w,h,size)+svgTag(b,a,names[1],red,w,h,size);
 }
 
 // A, C, B are projected from the same model coordinates after every camera change.
@@ -77,9 +77,13 @@ export function drawingGuide(segment,selected,layout,units){
   const maps=segment.views.map(view=>[segment.a,segment.b].map(p=>layout.map(view.id,view.project(p))));
   const marked=segment.views.map((v,i)=>{
     const [a,b]=maps[i],on=selected.id===v.id;
+    const mark={front:'′',top:'',left:'″'}[v.id],names=['a'+mark,'b'+mark];
+    const near=segment.a[v.lost]>segment.b[v.lost]?0:1;
+    // Coincident projections do not imply coincident space points.
+    const together=segment.length?`${names[near]}(${names[1-near]})`:names.join('=');
     return `<g data-measure-projection="${v.id}">
       ${line(a,b,'#fff',on?8:6)}${line(a,b,on?'#1068d6':'#5282ad',on?4.6:2.6)}
-      ${endpoints(a,b,560,405,{merged:v.projected===0,size:on?19:17})}</g>`;
+      ${endpoints(a,b,560,405,{merged:v.projected===0,size:on?19:17,names,together})}</g>`;
   });
   const [x,y]=layout.offsets.left;
   const mid=x+(560-x)/2,base=Math.min(326,y+142);
@@ -123,6 +127,6 @@ export function measureSheet(svg,segment,view,units,{approximate=false}={}){
   <text x="614" y="158" font-size="18">${short}　${change} = ${f(view.missing)}　${view.symbol} ${tilt}</text>
   <text x="614" y="448" font-size="18" font-weight="650">AB 实长 ${f(segment.length)} ${units.unit}</text>
   <text x="614" y="490" font-size="16">${segment.views.map(v=>v.name+' '+f(v.projected)).join('　')}</text>
-  <text x="38" y="574" font-size="15" fill="#4d617b">第一角投影 · 两点连线为辅助标记，未必是实体棱。${approximate?'含网格近似。':''}数值经舍入，仅供学习。　视界工坊</text>
+  <text x="38" y="574" font-size="15" fill="#4d617b">第一角投影 · 小写字母表示投影，重影时括号内的点较远。${approximate?'含网格近似。':''}数值经舍入，仅供学习。　视界工坊</text>
   </svg>`;
 }

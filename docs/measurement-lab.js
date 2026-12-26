@@ -1,7 +1,9 @@
+import {mountDemoLink,shareButton,sharePanel,measureAddress} from './demo-links.js';
+import {openLabWindow} from './lab-window.js';
 import * as THREE from './vendor/three.module.js';
 import {ModelViewer,makeGeometry,MODELS,getProjectionData} from './engine.js?v=20261130-learning-v21-r2';
 import {createProjectionInspection,closestInSpace,layoutFor,listenForClick,viewWithKeys} from './projection-inspector.js?v=20261130-workbench-v24';
-import {controlExamples,measurementAxes,measurementPlanes,measureSegment,measureExplanation,measuresFor,triangleGraphic} from './line-measure.js';
+import {auxiliaryBasis,controlExamples,measurementAxes,measurementPlanes,measureSegment,measureExplanation,measuresFor,triangleGraphic} from './line-measure.js';
 import {measureProjection,spatialGuide,drawingGuide,drawingCandidates,measureSheet} from './measure-drawing.js';
 
 const axes=measurementAxes,planes=measurementPlanes;
@@ -36,11 +38,12 @@ function markup(lesson,dialog){
   return `<section class="measure-lab" aria-labelledby="ml-title">
     <header class="ml-heading">
       <div><${title} id="ml-title">实长与倾角</${title}>
-      <p>${lesson?'一条斜棱，为什么三幅图量出了三个长度？':'在当前模型上选两点，看哪幅图能量出实长。'}</p></div>
-      <div class="ml-tools"><button type="button" data-ml-save aria-expanded="false" aria-controls="ml-sheet">预览与保存图解</button>
+      <p data-ml-question>${lesson?'一条斜棱，为什么三幅图量出了三个长度？':'在当前模型上选两点，看哪幅图能量出实长。'}</p></div>
+      <div class="ml-tools">${lesson?shareButton:''}<button type="button" data-ml-save aria-expanded="false" aria-controls="ml-sheet">预览与保存图解</button>
         ${dialog?'<button type="button" class="ml-close" data-ml-close autofocus>返回实验室</button>':'<a href="#lab">去量自己的模型</a>'}
       </div>
     </header>
+    ${lesson?sharePanel:''}
     <section class="ml-sheet" id="ml-sheet" data-ml-sheet aria-label="测量图解预览" hidden>
       <div class="ml-bar"><b>当前两点 · 完整作图</b><a data-ml-download>下载 SVG</a><button type="button" data-ml-hide>收起预览</button></div>
       <img data-ml-preview alt="完整测量图解">
@@ -54,8 +57,8 @@ function markup(lesson,dialog){
       </div>
       <div class="ml-panes">
         <section class="ml-space" aria-label="立体选点">
-          <div class="ml-bar"><b>立体选点</b><label><input type="checkbox" data-ml-wire> 透视内部</label><button type="button" data-ml-home>复位视角</button></div>
-          <div class="ml-scene" data-ml-scene><svg data-ml-space aria-hidden="true"></svg></div>
+          <div class="ml-bar"><b>立体选点</b><button type="button" data-ml-aux aria-pressed="false">正看作图面</button><label><input type="checkbox" data-ml-wire> 透视内部</label><button type="button" data-ml-home>复位视角</button></div>
+          <div class="ml-scene" data-ml-scene><svg data-ml-space aria-hidden="true"></svg><span class="ml-parallel" data-ml-parallel hidden>AB 与屏幕平行 · 显实长</span></div>
           <div class="ml-picks" role="group" aria-label="选择要移动的端点">
             ${['A','B'].map((key,i)=>`<button type="button" data-ml-end="${i}"><b>${key}</b><span data-ml-coord="${i}"></span></button>`).join('')}
             <button type="button" data-ml-swap title="交换端点">互换</button>
@@ -97,7 +100,7 @@ function markup(lesson,dialog){
   </section>`;
 }
 
-export function mountLineMeasure(host,{model,data,span,onClose}={}){
+export function mountLineMeasure(host,{model,data,span,onClose,demo,onAddress}={}){
   const lesson=!model;
   if(lesson)model=lessonRamp();
   const events=new AbortController(),{signal}=events;
@@ -112,8 +115,13 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
   }
   const points=data?.entities.point??[];
   const initial=lesson?[controlExamples[0].a,controlExamples[0].b]:startingPair(points,bounds,span);
-  let pair=initial.map(copy),selected=1,plane='top',step=3,segment,view,playing=0,viewer,approximate=false;
+  let pair=(demo?.pair??initial).map(copy),selected=demo?.selected??1,plane=demo?.plane??'top',step=3,segment,view,playing=0,viewer,approximate=false;
   host.innerHTML=markup(lesson,!!onClose);
+  let auxiliary=Boolean(demo?.auxiliary),savedView=null;
+  const updateLink=mountDemoLink(host,signal,()=>{stop();remember();});
+  function remember(){
+    if(lesson&&onAddress){onAddress(measureAddress(pair,plane,step,selected,auxiliary));updateLink();}
+  }
   const drawing=get('drawing'),space=get('space'),scene=get('scene'),status=get('status'),choice=get('vertex'),overlap=get('overlap');
   if(onClose)listen(get('close'),'click',onClose);
   if(!lesson)get('name').textContent=model.name||'当前模型';
@@ -147,13 +155,46 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
     };
     space.innerHTML=spatialGuide(segment,view,step,project,w,h);
   }
+  function alignCamera(){
+    const basis=auxiliaryBasis(segment,view);
+    if(!basis||!viewer)auxiliary=false;
+    get('aux').disabled=!basis||!viewer;
+    get('aux').textContent=auxiliary?'返回立体':'正看作图面';
+    press(get('aux'),auxiliary);
+    get('parallel').hidden=!auxiliary;
+    scene.classList.toggle('ml-aligned',auxiliary);
+    if(!viewer)return;
+    const {camera,controls}=viewer;
+    viewer.grid.visible=viewer.axes.visible=!auxiliary;
+    if(auxiliary){
+      if(!savedView){
+        savedView={position:camera.position.clone(),up:camera.up.clone(),zoom:camera.zoom,target:controls.target.clone()};
+        controls.enableDamping=false;
+        controls.update();
+        controls.enabled=false;
+      }
+      const extent=dir=>Math.max(1e-8,dir.reduce((sum,v,i)=>sum+Math.abs(v)*limits[axes[i]],0));
+      const fit=Math.min((camera.right-camera.left)/extent(basis.right),(camera.top-camera.bottom)/extent(basis.up));
+      camera.zoom=Math.max(.55,Math.min(2.6,.76*fit));
+      controls.target.set(0,0,bounds.h/2);
+      camera.up.fromArray(basis.up);
+      camera.position.fromArray(basis.eye).multiplyScalar(viewer.size*3).add(controls.target);
+    }else if(savedView){
+      camera.position.copy(savedView.position);camera.up.copy(savedView.up);
+      camera.zoom=savedView.zoom;controls.target.copy(savedView.target);
+      controls.enableDamping=false;controls.enabled=true;
+      savedView=null;
+    }else return;
+    camera.updateProjectionMatrix();
+    camera.lookAt(controls.target);controls.update();viewer.drawFrame();
+  }
   function resetCamera(){
     if(!viewer)return;
-    viewer.reset();drawSpace();
+    auxiliary=false;alignCamera();viewer.reset();drawSpace();remember();status.textContent=guide();
   }
   let resize;
   try{
-    viewer=new ModelViewer(scene,model,{study:true});
+    viewer=new ModelViewer(scene,model,{study:true,onDemand:true});
     if(lesson){
       viewer.camera.zoom=1.32;viewer.camera.updateProjectionMatrix();
       viewer.camera.position.copy(viewer.controls.target).add(new THREE.Vector3(24,16,29));
@@ -166,7 +207,8 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
       viewer.mesh.add(markers);
     }
     viewer.controls.addEventListener('change',drawSpace);
-    resize=new ResizeObserver(drawSpace);resize.observe(scene);
+    viewer.drawFrame();
+    resize=new ResizeObserver(()=>{if(auxiliary&&segment)alignCamera();drawSpace();});resize.observe(scene);
   }catch{
     scene.innerHTML='<p>此设备无法显示三维模型。仍可在右侧或下方的三视图中选点，也可以改坐标。</p>';
     get('wire').disabled=get('home').disabled=true;
@@ -174,7 +216,14 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
   if(viewer){
     const canvas=viewer.renderer.domElement;
     canvas.setAttribute('aria-label','拖动或用方向键旋转，加减键缩放，Home 复位。点击模型端点或展开下方的端点列表。');
-    listen(canvas,'keydown',event=>viewWithKeys(viewer,event));
+    listen(canvas,'keydown',event=>{
+      if(event.key==='Home'){event.preventDefault();resetCamera();}
+      else if(!auxiliary)viewWithKeys(viewer,event);
+    });
+    listen(get('aux'),'click',()=>{
+      auxiliary=!auxiliary;alignCamera();drawSpace();remember();
+      status.textContent=auxiliary?'从垂直于作图面的方向看，底边向右，差值向上。点「返回立体」可继续旋转。':guide();
+    });
     listenForClick(canvas,event=>{
       const hit=data&&closestInSpace(viewer,data,'point',event.clientX,event.clientY,event.pointerType==='touch'?19:13);
       if(hit)choose(hit.index);
@@ -201,7 +250,7 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
       }
     }
   }
-  function drawConstruction(){
+  function drawConstruction(saveStep=true){
     const info=measureExplanation(segment,view,units);
     get('triangle').innerHTML=triangleGraphic(segment,view,units,step);
     q('.ml-answer').innerHTML=`<h2>${info.title}</h2><p>${info.line}</p>`;
@@ -216,6 +265,7 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
       <p>显示值经过舍入，计算使用原始坐标。</p>`;
     all('[data-ml-step]').forEach((node,i)=>press(node,i+1===step));
     drawSpace();
+    if(saveStep)remember();
   }
   function stop(){
     window.clearInterval(playing);playing=0;
@@ -237,15 +287,27 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
     get('download').href=sheetURL;
     get('download').download=`实长与倾角-${view.name}.svg`;
   }
-  function refresh(message){
-    stop();step=3;
+  function refresh(message,{saveStep=true,initialStep=3}={}){
+    stop();step=initialStep;
     overlap.hidden=true;overlap.replaceChildren();
     segment=measureSegment(...pair);
     view=segment.views.find(v=>v.id===plane);
+    alignCamera();
     const matches=pair.map(item);
     approximate=Boolean(model.sourceOrientation||model.smooth||matches.some(i=>points[i]?.sampled));
-    const text=matches.includes(-1)?'含自由点，连线可能穿过或离开实体。':
-      approximate?'含网格采样，弧线两端测得的是弦长。':'连线是测量辅助线，未必是实体上的棱。';
+    const edge=!matches.includes(-1)&&data?.entities.edge.some(({span,source})=>span&&source!=='silhouette'&&(
+      same(span[0],pair[0])&&same(span[1],pair[1])||same(span[1],pair[0])&&same(span[0],pair[1])));
+    const overlapView=segment.views.find(v=>v.kind==='point');
+    const text=!segment.length?'两点坐标完全相同，空间距离为零。':
+      overlapView?`${overlapView.name}上两点重影，括号里的点离观察者更远。`:
+      matches.includes(-1)?'含自由点，连线可能穿过或离开实体。':
+      approximate?'网格取样只量直线距离。若两点在同一圆弧上，量得的是弦长。':
+      edge?'AB 是一条实体棱。图中 a、b 等小写字母是两端的投影。':'AB 是两点间的连线，可能穿过或离开实体。';
+    if(lesson){
+      const example=controlExamples.findIndex(({a,b})=>same(a,pair[0])&&same(b,pair[1]));
+      get('question').textContent=['一条斜棱，为什么三幅图量出了三个长度？','三幅投影都变短了，怎样还原斜面的对角线？',
+        '从上面看，为什么一整条竖棱只剩一个点？','哪两幅图都能直接量出这条水平棱的实长？'][example]??'移动端点，比较三幅图中的投影长度和空间实长。';
+    }
     get('notice').innerHTML=`<span><i></i>AB 实长 <strong>${f(segment.length)} ${units.unit}</strong></span><span>${text}</span>`;
     all('[data-ml-example]').forEach((node,i)=>{
       const ex=controlExamples[i];press(node,same(pair[0],ex.a)&&same(pair[1],ex.b));
@@ -259,9 +321,9 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
     refreshInputs();
     sketch.innerHTML=drawingGuide(segment,view,layout,units);
     svg.setAttribute('aria-label',segment.views.map(v=>v.name+'投影长 '+f(v.projected)).join('，')+'。已选'+view.name);
-    drawConstruction();
+    drawConstruction(saveStep);
     if(!get('sheet').hidden)showSheet();
-    status.textContent=message||guide();
+    status.textContent=message||(auxiliary?'AB 在这个方向显实长。点「返回立体」恢复原视角。':guide());
   }
   function choose(index){
     const fromOverlap=!overlap.hidden;
@@ -312,16 +374,17 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
   listen(get('reset'),'click',()=>{pair=initial.map(copy);selected=1;plane='top';refresh();});
   for(const key of axes){
     const range=q(`[data-ml-range="${key}"]`),number=q(`[data-ml-number="${key}"]`);
-    function edit(value){
+    function edit(value,saveStep=true){
       pair[selected][key]=value/units.scale;
-      refresh('移动了 '+(selected?'B':'A')+'。把两点的某一项坐标调成相同，再看三幅图。');
+      refresh('移动了 '+(selected?'B':'A')+'。把两点的某一项坐标调成相同，再看三幅图。',{saveStep});
     }
     listen(range,'input',()=>{
       const value=range.valueAsNumber;
       const digits=Math.max(0,2-Math.floor(Math.log10(units.scale*limits[key]||1)));
       const rounded=Number(value.toFixed(Math.min(15,digits)));
-      edit(value===Number(range.max)?value:Math.min(rounded,Number(range.max)));
+      edit(value===Number(range.max)?value:Math.min(rounded,Number(range.max)),false);
     });
+    listen(range,'change',remember);
     listen(number,'change',()=>{
       if(!number.value||!number.validity.valid){
         const max=f(limits[key]);refreshInputs();
@@ -354,7 +417,7 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
   }
   listen(get('save'),'click',toggleSheet);
   listen(get('hide'),'click',toggleSheet);
-  refresh();
+  refresh('',{initialStep:demo?.step??3});
   return ()=>{
     stop();clearSheet();events.abort();resize?.disconnect();
     viewer?.controls.removeEventListener('change',drawSpace);
@@ -364,23 +427,5 @@ export function mountLineMeasure(host,{model,data,span,onClose}={}){
 }
 
 export function openLineMeasure(options){
-  const dialog=document.createElement('dialog');
-  dialog.className='measure-dialog';
-  dialog.setAttribute('aria-labelledby','ml-title');
-  document.body.append(dialog);
-  let unmount,closed=false;
-  function close(){
-    if(closed)return;
-    closed=true;unmount?.();
-    if(dialog.open)dialog.close();
-    dialog.remove();
-  }
-  dialog.addEventListener('close',close,{once:true});
-  dialog.addEventListener('click',event=>{if(event.target.closest('a[href^="#"]'))close();});
-  try{
-    dialog.showModal();
-    unmount=mountLineMeasure(dialog,{...options,onClose:close});
-    dialog.querySelector('[data-ml-close]').focus({preventScroll:true});
-  }catch(error){close();throw error;}
-  return close;
+  return openLabWindow(mountLineMeasure,options,'ml-title','measure-dialog');
 }

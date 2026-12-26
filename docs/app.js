@@ -33,6 +33,8 @@ import {workspaceDraftKind,workspaceDrafts} from './workspace-drafts.js';
 import {showMeshDiagnostics} from './mesh-diagnostics-panel.js';
 import {finalsRecentActivity,mountFinals,readFinalsAddress} from './finals.js?v=20261208-v32';
 import {seatIntro,seatModel,seatControls,seatExplanation,seatAddress,bindSeat} from './seat-lab.js';
+import {readDemoAddress} from './demo-links.js';
+import {mountPlaneFold,openPlaneFold} from './fold-lab.js';
 import {mountLineMeasure,openLineMeasure} from './measurement-lab.js';
 import {learningDesk,addNavigationArt} from './workspace-links.js';
 import {cleanBookmarks,mergeBookmarks,quickLessonAddress,quickLessonIndex,studyTarget} from './study-index.js';
@@ -41,7 +43,7 @@ import {labPanes,validLabPane,installLabFocus,labButtons,labPointControls,update
 let builderCleanup=null,completionCleanup=null,intersectionCleanup=null,workshopCleanup=null,workshopHandoff=null;
 let projectLibraryCleanup=null,importCleanup=null,inspector=null,labState=null;
 let beginnerLab=null,beginnerReturn=null,observationNotesCleanup=null;
-let courseReadingCleanup=null,measurementCleanup=null;
+let courseReadingCleanup=null,labWindowCleanup=null;
 const bracketInspections=new WeakMap();
 let labPane='scene';
 let pendingModelImport=0;
@@ -64,7 +66,7 @@ const studyDrafts=new Map();
 const studyWorkshopDrafts=new Map();
 const courseResume=createCourseResume(),engagedExperiments=new Set(),packedLabModels=new WeakMap();
 let pendingLabSave=null,restoringAtStart=true;
-const names={home:'首页',measure:'实长与倾角',workshop:'工程制图工具',intersection:'相贯线实验室',completion:'两视图补全',builder:'模型定制工坊',lab:'投影实验室',start:'三视图入门',course:'课程讲义',finals:'期末备考',learn:'知识小课堂',progress:'我的进步',projects:'我的工程',models:'模型库'};
+const names={home:'首页',measure:'实长与倾角',unfold:'三面投影展开',workshop:'工程制图工具',intersection:'相贯线实验室',completion:'两视图补全',builder:'模型定制工坊',lab:'投影实验室',start:'三视图入门',course:'课程讲义',finals:'期末备考',learn:'知识小课堂',progress:'我的进步',projects:'我的工程',models:'模型库'};
 const workshopEntrypoints=new Set(['views','contour','expression','reconstruction','modeling','net','sheet']);
 const content=$('#main-content');
 addNavigationArt($('#site-navigation').closest?.('.sidebar')??document);
@@ -96,7 +98,7 @@ function toast(message){const el=$('#toast');el.textContent=message;el.classList
 function heading(eyebrow,title,desc,actions=''){return `<div class="page-heading"><div>${eyebrow?`<div class="eyebrow">${eyebrow}</div>`:''}<h1>${title}</h1><p>${desc}</p></div>${actions?`<div class="heading-action">${actions}</div>`:''}</div>`;}
 let selectedRule=null;
 const studyFocus=installLabFocus({getPane:()=>labPane,setPane:showLabPane,resize:()=>viewer?.resize()});
-function cleanup(){measurementCleanup?.();measurementCleanup=null;studyFocus.clear();selectedRule=null;courseReadingCleanup?.();courseReadingCleanup=null;workshopCleanup?.();workshopCleanup=null;intersectionCleanup?.();intersectionCleanup=null;completionCleanup?.();completionCleanup=null;builderCleanup?.();builderCleanup=null;projectLibraryCleanup?.();projectLibraryCleanup=null;observationNotesCleanup?.();observationNotesCleanup=null;inspector?.dispose();inspector=null;viewer?.dispose();viewer=null;clearInterval(animTimer);animTimer=null;animPlaying=false;}
+function cleanup(){labWindowCleanup?.();labWindowCleanup=null;studyFocus.clear();selectedRule=null;courseReadingCleanup?.();courseReadingCleanup=null;workshopCleanup?.();workshopCleanup=null;intersectionCleanup?.();intersectionCleanup=null;completionCleanup?.();completionCleanup=null;builderCleanup?.();builderCleanup=null;projectLibraryCleanup?.();projectLibraryCleanup=null;observationNotesCleanup?.();observationNotesCleanup=null;inspector?.dispose();inspector=null;viewer?.dispose();viewer=null;clearInterval(animTimer);animTimer=null;animPlaying=false;}
 function workshopStudyKey(observation){
   return experimentSlot(observation);
 }
@@ -117,7 +119,7 @@ function completionExample(address){
 }
 function resolveAddress(address){
   if(!address)return 'home';
-  if(completionExample(address)||seatAddress(address)||quickLessonIndex(address)!==null)return address;
+  if(completionExample(address)||seatAddress(address)||quickLessonIndex(address)!==null||readDemoAddress(address))return address;
   if(address==='finals'||address.startsWith('finals/'))return readFinalsAddress(address)?.address??'finals';
   if(workspaceDraftKind(address))return address;
   if(address===personalLabResume||readResumeChapter(address))return address;
@@ -301,7 +303,7 @@ function navigate(next,{lessonIndex}={}){
   if(resume||resumeChapter||personalResume)history.replaceState(history.state,'','#'+address);
   else if(location.hash!=='#'+address)location.hash=address;
   $$('.nav-item').forEach(button=>{
-    const isCurrent=button.dataset.page===(page==='workshop'&&address==='workshop/contour'?'workshop/contour':page==='measure'?'lab':page);
+    const isCurrent=button.dataset.page===(page==='workshop'&&address==='workshop/contour'?'workshop/contour':['measure','unfold'].includes(page)?'lab':page);
     button.classList.toggle('active',isCurrent);
     if(isCurrent)button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
@@ -632,7 +634,13 @@ function render(detail,courseOptions){
       rememberLearningActivity('beginner',activeAddress);
     }});
   }
-  else if(page==='measure')measurementCleanup=mountLineMeasure(content);
+  else if(page==='unfold'||page==='measure'){
+    const mount=page==='unfold'?mountPlaneFold:mountLineMeasure;
+    labWindowCleanup=mount(content,{demo:readDemoAddress(address),onAddress:next=>{
+      if(activeAddress===next)return;
+      activeAddress=next;replaceLocation();
+    }});
+  }
   else if(page==='home')renderHome();
   else if(page==='course')courseReadingCleanup=mountCourse(content,detail,courseOptions);
   else if(page==='finals')courseReadingCleanup=mountFinals(content,address);
@@ -704,8 +712,8 @@ function applyBracketStage(stage){
  if(selection)inspector?.setSelection(selection);
 }
 function measureCurrent(data,span){
- measurementCleanup?.();
- measurementCleanup=openLineMeasure({model,data,span});
+ labWindowCleanup?.();
+ labWindowCleanup=openLineMeasure({model,data,span});
 }
 function renderLab(){
  studyFocus.enable();
@@ -751,7 +759,7 @@ function renderLab(){
      <div class="lab-construction-buttons" role="group" aria-label="跳到构造步骤">${labStages.map(([name],index)=>`<button type="button" data-lab-stage="${index}" aria-pressed="false">${name}</button>`).join('')}</div>
      <p id="lab-stage-details"></p>
    </section>
-   <div class="animation-bar"><button class="orange" data-action="play">播放投影动画</button><input class="anim-track" id="anim-range" type="range" min="0" max="100" value="${animTime}" aria-label="投影动画进度">
+   <div class="animation-bar"><button class="orange" data-action="play">播放投影动画</button><button type="button" data-fold-current>展开投影面</button><input class="anim-track" id="anim-range" type="range" min="0" max="100" value="${animTime}" aria-label="投影动画进度">
      <span class="step-caption" id="anim-caption">三视图完成</span><select id="anim-speed" aria-label="动画播放速度"><option value="1">1× 速度</option><option value="0.5">0.5× 速度</option><option value="2">2× 速度</option></select>
      <button data-action="export-svg" title="导出用于查看的三视图">导出 SVG</button><button data-action="export-dxf" title="将三视图线条分层导出到 CAD">导出 DXF 图线</button>
    </div>
@@ -774,6 +782,11 @@ function renderLab(){
    projection:$('#projection'),model,viewer,initialSelection:beginnerLab?.id==='hidden'?beginnerHiddenEdge(createProjectionInspection):labState?.inspection,
    createInspection:bracket?inspectBracket:createProjectionInspection,onMeasure:measureCurrent,
    onChange:()=>{recordGuidedExperiment(true);scheduleLabSave();},
+ });
+ $('[data-fold-current]').addEventListener('click',()=>{
+   if(animPlaying)stopDemo();
+   labWindowCleanup?.();
+   labWindowCleanup=openPlaneFold({model,point,hidden:settings.hidden});
  });
  $('[data-measure-current]').addEventListener('click',()=>measureCurrent(inspector?.inspection()));
  viewer?.controls.addEventListener('change',scheduleLabSave);
