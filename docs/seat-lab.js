@@ -1,6 +1,6 @@
 // The height matrix, engineering drawing and the model sent to the lab
 // share a single convention: +X left, +Y toward the viewer, +Z upward.
-import {getProjectionData} from './engine.js?v=20261130-learning-v21-r2';
+import {getProjectionData,projectionSVG} from './engine.js?v=20261130-learning-v21-r2';
 import {drawingLinework} from './projection-geometry.js';
 
 const defaultDepth=2;
@@ -34,7 +34,8 @@ export function seatExplanation(depth){
 // from model space. Only the inside walls seen through the opening are drawn.
 export function seatSolid(depth,azimuth=40,elevation=32,mark=false) {
   const d=depthValue(depth);
-  const a=bounded(azimuth,12,78)*Math.PI/180, b=bounded(elevation,16,78)*Math.PI/180;
+  const top=elevation===90&&azimuth===0;
+  const a=top?0:bounded(azimuth,12,78)*Math.PI/180, b=top?Math.PI/2:bounded(elevation,16,78)*Math.PI/180;
   const c=Math.cos(a), s=Math.sin(a), v=Math.sin(b), w=Math.cos(b);
   function raw([x,y,z]) {return [s*y-c*x,v*(s*x+c*y)-w*z];}
   const corners=[[0,0,0],[8,0,0],[8,6,0],[0,6,0],[4,0,5],[8,0,5],[0,0,2]];
@@ -63,8 +64,13 @@ export function seatSolid(depth,azimuth=40,elevation=32,mark=false) {
       ${g('hole-a',['#a45122','#fa9d54'])}
       ${g('hole-b',['#c06a27','#ffbf72'])}
       <clipPath id="seat-window"><polygon points="${points(square(5))}"/></clipPath>
+      ${d===5?`<mask id="seat-through" maskUnits="userSpaceOnUse" x="0" y="0" width="344" height="304">
+        <rect width="344" height="304" fill="white"/>
+        <polygon points="${points(square(0))}" fill="black" clip-path="url(#seat-window)"/>
+      </mask>`:''}
       <filter id="seat-shadow" x="-50%" y="-60%" width="200%" height="240%"><feGaussianBlur stdDeviation="10"/></filter>
     </defs>
+    ${d===5?'<g mask="url(#seat-through)">':''}
     <g filter="url(#seat-shadow)" opacity=".26" transform="translate(3 10)">${face(corners.slice(0,4),'#1458ac','none')}</g>
     ${face([[0,6,0],[8,6,0],[8,6,2],[0,6,2]],'url(#seat-front)')}
     ${face([[0,0,2],[4,0,2],[4,4,2],[8,4,2],[8,6,2],[0,6,2]],'url(#seat-step)')}
@@ -74,6 +80,7 @@ export function seatSolid(depth,azimuth=40,elevation=32,mark=false) {
     <polyline points="${points([[8,0,5],[8,4,5],[4,4,5]])}" stroke="white" stroke-width="1.8" opacity=".82"/>
     <polyline points="${points([[8,4,2],[8,6,2],[0,6,2]])}" stroke="white" stroke-width="1.7" opacity=".76"/>
     ${hole}
+    ${d===5?'</g>'+face(square(5),'none','#9d531d',1.6):''}
     ${mark?`<g transform="translate(${point([4,4,2])})"><circle r="9" fill="#bc205e" stroke="white" stroke-width="3"/>
     <text x="14" y="10" fill="#ac1555" font-size="30" font-weight="700" stroke="white" stroke-width="5" paint-order="stroke">A</text></g>`:''}
     </svg>`;
@@ -97,7 +104,7 @@ const rules=[
   ['长对正','先找台阶内角 A。主视图中的 a′ 和俯视图中的 a 共用同一个 X 坐标。沿竖直线向下作投影，两点就对正了。','M84 81V212',[0,1]],
   ['高平齐','主视图中的 a′ 和左视图中的 a″ 离底面一样高。过 a′ 向右画水平线，就能定出 a″ 的高度。','M84 81H251',[0,2]],
   ['宽相等','从俯视图的 a 向右，遇到 45° 线再垂直向上。转过去的是同一段前后距离 Y。与高度线交在 a″，就找到了左视图中的 A。','M84 212H251V81',[1,2]],
-  ['OX 轴','这里 A 在水平面上方、正面前方。主视图的 a′ 在 OX 上方，量的是高度 Z。俯视图展开后，a 在 OX 下方，量的是前后距离 Y。两段距离不必相等。','M84 81V212',[0,1]],
+  ['OX 轴','读轴时先去掉图间留白。从 OX 向上量到 a′，橙色段是高度 Z，长 2 格。向下量到 a，蓝色段是前后距离 Y，长 4 格。两段距离不必相等。',null,[]],
   ['虚实线','',null,[]],
 ];
 function projectionGuide(index){
@@ -109,7 +116,6 @@ function projectionGuide(index){
     <path d="${line}" stroke="white" stroke-width="3.6"/>
     <path class="seat-trace" d="${line}" stroke="#bc205e" stroke-width="2" stroke-dasharray="5 2"/>
     ${index===2?'<path d="M84 81H251" stroke="#bc205e" stroke-width="1.3" stroke-dasharray="3 2"/><circle cx="251" cy="212" r="3.8" fill="#bc205e"/>':''}
-    ${index===3?'<path d="M7 129H168 M14 125L7 129L14 133" stroke="#4739aa" stroke-width="1.6"/><g fill="#4739aa" stroke="white" stroke-width="2.5" paint-order="stroke" font-size="12" font-weight="700"><text x="21" y="127">X</text><text x="158" y="126">O</text><text x="70" y="109">Z</text><text x="70" y="176">Y</text></g>':''}
     ${ids.map(i=>{
       const [x,y,name]=marks[i];
       return `<circle cx="${x}" cy="${y}" r="4.3" stroke="white" stroke-width="1.3" fill="#bc205e"/>
@@ -118,6 +124,7 @@ function projectionGuide(index){
     </g>`;
 }
 function sheet(depth,showHidden,rule=-1){
+  if(rule===3)return projectionSVG(seatModel(depth),{point:{x:4,y:4,z:2},relation:'ox',study:true,hidden:showHidden});
   const views=seatProjections(depth);
   const path=(key,visible)=>views[key].filter(l=>l.visible===visible).map(l=>`M${l.a.join(' ')}L${l.b.join(' ')}`).join('');
   const draw=(key,x,y)=>`<g transform="translate(${x} ${y}) scale(17)">
@@ -160,6 +167,7 @@ export function seatIntro(depth){
       <div class="seat-object">
         <div data-seat-object tabindex="0" role="group" aria-label="台阶座立体。拖动或用方向键调整视角，Home 键复位。">${seatSolid(depth)}</div>
         <button type="button" data-seat-reset title="恢复初始视角" aria-label="恢复台阶座视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.9 10a8.2 8.2 0 1 1 1 6"/></svg></button>
+        <button type="button" data-seat-top aria-label="从正上方看台阶座" aria-pressed="false">俯看</button>
         <span class="seat-hint">拖动立体调整视角</span>
       </div>
       <button class="seat-zoom" type="button" data-seat-zoom aria-label="放大三视图，查看三等关系和虚实线" aria-haspopup="dialog">
@@ -177,7 +185,8 @@ export function seatIntro(depth){
         ${rules.map(([title],n)=>`<button type="button" data-seat-rule="${n}">${title}</button>`).join('')}
       </div>
       <div class="seat-loupe-body"><div data-loupe-sheet></div>
-        <div class="seat-caption"><div data-loupe-object></div><p aria-live="polite" data-loupe-text></p></div>
+        <div class="seat-caption"><div data-loupe-object></div><div><p aria-live="polite" data-loupe-text></p>
+          <a href="#lab/intro/ox" data-loupe-ox hidden>换开槽体，动手改变 Y ↗</a></div></div>
       </div>
       <label class="seat-track">槽深<input type="range" min="0" max="5" step="1" value="${depth}" data-loupe-range aria-label="图解中的槽深"><output data-loupe-depth></output></label>
     </dialog>
@@ -191,7 +200,13 @@ export function bindSeat(root,depth,updateDepth) {
   const hidden=root.querySelector('[data-seat-hidden]');
   const detail=root.querySelector('[data-seat-detail]');
   let angle=40, elevation=32, start=null;
-  const drawSolid=()=>{object.innerHTML=seatSolid(current,angle,elevation);};
+  const top=root.querySelector('[data-seat-top]');
+  const drawSolid=()=>{
+    object.innerHTML=seatSolid(current,angle,elevation);
+    top.setAttribute('aria-pressed',String(elevation===90));
+    top.setAttribute('aria-label',elevation===90?'返回台阶座立体视角':'从正上方看台阶座');
+    top.textContent=elevation===90?'立体':'俯看';
+  };
   const drawSheet=()=>{root.querySelector('[data-seat-sheet]').innerHTML=sheet(current,hidden.checked);};
   function set(value){
     const d=depthValue(value);
@@ -225,6 +240,7 @@ export function bindSeat(root,depth,updateDepth) {
     dialog.querySelector('[data-loupe-sheet]').innerHTML=sheet(current,true,rule);
     dialog.querySelector('[data-loupe-object]').innerHTML=seatSolid(current,40,32,label!=='虚实线').replaceAll('seat-','loupe-');
     dialog.querySelector('[data-loupe-text]').textContent=description||seatExplanation(current);
+    dialog.querySelector('[data-loupe-ox]').hidden=rule!==3;
     dialog.querySelector('[data-loupe-depth]').textContent=current+' 格 · '+typeOf(current);
     slider.value=String(current);
     slider.setAttribute('aria-valuetext',model.name);
@@ -243,7 +259,13 @@ export function bindSeat(root,depth,updateDepth) {
       if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
     }
   });
-  const reset=()=>{angle=40;elevation=32;drawSolid();};
+  let beforeTop=null;
+  const reset=()=>{angle=40;elevation=32;beforeTop=null;drawSolid();};
+  top.addEventListener('click',()=>{
+    if(elevation===90){({angle,elevation}=beforeTop);beforeTop=null;}
+    else{beforeTop={angle,elevation};angle=0;elevation=90;}
+    drawSolid();
+  });
   root.querySelector('[data-seat-reset]').addEventListener('click',reset);
   function move(x,y){angle=bounded(x,12,78);elevation=bounded(y,16,78);drawSolid();}
   object.addEventListener('pointerdown',e=>{

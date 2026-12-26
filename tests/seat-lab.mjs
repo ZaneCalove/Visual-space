@@ -39,6 +39,10 @@ for(let d=0;d<=5;d++){
     assert.ok(svg.includes('>A</text>'));
     assert.equal(svg.includes('clip-path='),Boolean(d));
   }
+  const fromAbove=seatSolid(d,0,90);
+  assert.equal(fromAbove.includes('mask="url(#seat-through)"'),d===5);
+  assert.equal(fromAbove.includes('fill="#ffdfac"'),d>0&&d<5);
+  assert.ok(seatIntro(d).includes('data-seat-top'));
   assert.ok(seatIntro(d).includes('href="#lab/seat/'+d+'"'));
   for(const label of ['长对正','高平齐','宽相等','OX 轴','虚实线'])assert.ok(seatIntro(d).includes(label));
 }

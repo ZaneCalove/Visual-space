@@ -61,7 +61,7 @@ export function learningDesk(recent) {
           ${link('contour','workshop/contour','截交线','用平面切立体')}
           ${link('intersection','intersection','相贯线','让两个形体相交')}
         </div>
-        <div class="vw-inline"><a href="#completion/example">试用两视图示例</a><a href="#workshop">工程制图工具</a><button type="button" data-action="upload">${glyph('import')}上传模型</button></div>
+        <div class="vw-inline"><a href="#measure">实长与倾角</a><a href="#completion/example">试用两视图示例</a><a href="#workshop">工程制图工具</a><button type="button" data-action="upload">${glyph('import')}上传模型</button></div>
       </section>
     </div>
   </div>`;

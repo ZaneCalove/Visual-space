@@ -222,7 +222,7 @@ export const finalsSolids = [{
         {wrong: '看见圆柱轮廓边经过槽口，就沿原轮廓画到底。', fix: '转到三维或另一幅图，确认圆柱转向轮廓是否被槽切去，以及在哪一点恢复。'},
       ],
       checks: ['每段新线都能指出对应的槽面或截切面。', '左右两边若题设没有对称关系，应分别判定。', '另一幅图能验证槽口和槽底的相对深度。'],
-      links: [{label:'比较两视图与补出的第三视图',href:'#completion'},{label:'继续观察实体切面',href:'#workshop/contour'}],
+      links: [{label:'改变槽深，比较盲槽与通孔',href:'#lab/seat/3'},{label:'比较两视图与补出的第三视图',href:'#completion'},{label:'继续观察实体切面',href:'#workshop/contour'}],
     },
     {
       id: 'crossed-cylinders',

@@ -264,7 +264,7 @@ export const finalsFoundations = [
           {wrong:'直接把主视的 10 mm 高度当作俯视宽度。',fix:'左视高从主视传，左视宽从俯视传。'},
         ],
         checks:['能从任意两组合法坐标恢复第三投影。','能解释 Y 或 Z 等于 0 时生成的相应投影为何在 OX 上。'],
-        links:[{label:'动手移动正负坐标',href:'#course/first-angle?lab=linked-point'},{label:'重看开槽体的三等关系',href:'#start/alignment'}],
+        links:[{label:'移动槽底点，读 OX 上下的距离',href:'#lab/intro/ox'},{label:'动手移动正负坐标',href:'#course/first-angle?lab=linked-point'},{label:'重看开槽体的三等关系',href:'#start/alignment'}],
       },
       {
         id:'relative-and-overlap',
@@ -321,7 +321,7 @@ export const finalsFoundations = [
           {wrong:'把任意一幅图上投影线和轴的角度当作空间倾角。',fix:'先查这幅图保留的是哪些真实变化量，必要时换面。'},
         ],
         checks:['能用两端坐标差解释为什么积聚。','能区分「一图显示实长」与「整线平行某根坐标轴」。'],
-        links:[{label:'对照线段 AB、AC 的三幅投影',href:'#course/point-line-plane?lab=linked-line'},{label:'试用连续换面观察实长',href:'#course/point-line-plane?lab=change-plane'}],
+        links:[{label:'量例题中的斜棱，分步还原 13 mm 实长',href:'#measure'},{label:'对照线段 AB、AC 的三幅投影',href:'#course/point-line-plane?lab=linked-line'},{label:'试用连续换面观察实长',href:'#course/point-line-plane?lab=change-plane'}],
       },
       {
         id:'point-on-line-ratio',

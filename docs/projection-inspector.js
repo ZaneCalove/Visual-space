@@ -298,7 +298,7 @@ function availableViews(stage) {
   return views.slice(0,Math.max(0,Math.min(3,stage))).map(([key])=>key);
 }
 
-function layoutFor(svg) {
+export function layoutFor(svg) {
   const {projectionScale,projectionOx,projectionOy,projectionGap}=svg.dataset;
   const [scale,ox,oy,gap]=[projectionScale,projectionOx,projectionOy,projectionGap].map(Number);
   if (![scale,ox,oy,gap].every(Number.isFinite) || scale<=0) return null;
@@ -433,7 +433,7 @@ function rayFromCanvas(viewer,ray,x,y) {
   return ray.intersectObject(viewer.mesh,false)[0];
 }
 
-function closestInSpace(viewer,data,kind,x,y,tolerance) {
+export function closestInSpace(viewer,data,kind,x,y,tolerance) {
   const ray=new THREE.Raycaster();
   const hit=rayFromCanvas(viewer,ray,x,y);
   if (kind==='face') {
@@ -521,7 +521,23 @@ function disposeGroup(group) {
   group.traverse(object=>{object.geometry?.dispose();object.material?.dispose();});
 }
 
-function viewWithKeys(viewer,event) {
+export function listenForClick(element,handler,listeners) {
+  if (!element) return;
+  let start=null;
+  element.addEventListener('pointerdown',event=>{
+    if (event.button!==0||!event.isPrimary) { start=null; return; }
+    start={id:event.pointerId,point:[event.clientX,event.clientY]};
+  },{signal:listeners});
+  element.addEventListener('pointercancel',()=>{start=null;},{signal:listeners});
+  element.addEventListener('pointerup',event=>{
+    const pointer=[event.clientX,event.clientY];
+    const click=start&&start.id===event.pointerId&&deltaLength(pointer,start.point)<7;
+    start=null;
+    if (click) handler(event);
+  },{signal:listeners});
+}
+
+export function viewWithKeys(viewer,event) {
   if (event.ctrlKey||event.metaKey||event.altKey) return;
   const {camera,controls}=viewer;
   const angle=event.shiftKey ? .24 : .12;
@@ -590,7 +606,7 @@ function explainFeature(data,selection,feature,hit,overlaps) {
   </div>`;
 }
 
-export function mountProjectionInspector(host,{projection,model,viewer,initialSelection,onChange,createInspection=createProjectionInspection}={}) {
+export function mountProjectionInspector(host,{projection,model,viewer,initialSelection,onChange,onMeasure,createInspection=createProjectionInspection}={}) {
   const events=new AbortController();
   const {signal}=events;
   let data,selection,highlight,pickEvents,listMode,stage=4,mode='edge',overlaps=[];
@@ -676,7 +692,9 @@ export function mountProjectionInspector(host,{projection,model,viewer,initialSe
       <div class="pi-view-list" role="group" aria-label="切换观察方向的遮挡说明">
         ${views.map(([key,label,axes])=>`<button type="button" data-pi-view="${key}" aria-pressed="${key===selection.view}"><strong>${label}</strong>
           <span>保留 ${axes} · ${viewResult(data,key,selection,feature,point)}</span></button>`).join('')}</div>
-      ${explainFeature(data,selection,feature,hit,overlaps)}`;
+      ${explainFeature(data,selection,feature,hit,overlaps)}
+      ${onMeasure&&selection.kind==='edge'&&feature.source!=='silhouette'?'<button type="button" class="measure-edge" data-measure-edge>量这段的实长与倾角</button>':''}`;
+    output.querySelector('[data-measure-edge]')?.addEventListener('click',()=>onMeasure(data,feature.span));
     highlight=createHighlight(viewer,data,selection,feature,point);
     message.textContent=`已选择${modes.find(([kind])=>kind===selection.kind)[1]}，P 的坐标为（${labelPoint(point)}）。`;
     refresh();
@@ -692,21 +710,6 @@ export function mountProjectionInspector(host,{projection,model,viewer,initialSe
     if (user) onChange?.(selection?{...selection}:null);
   }
 
-  function listenForClick(element,handler,listeners) {
-    if (!element) return;
-    let start=null;
-    element.addEventListener('pointerdown',event=>{
-      if (event.button!==0||!event.isPrimary) { start=null; return; }
-      start={id:event.pointerId,point:[event.clientX,event.clientY]};
-    },{signal:listeners});
-    element.addEventListener('pointercancel',()=>{start=null;},{signal:listeners});
-    element.addEventListener('pointerup',event=>{
-      const pointer=[event.clientX,event.clientY];
-      const click=start&&start.id===event.pointerId&&deltaLength(pointer,start.point)<7;
-      start=null;
-      if (click) handler(event);
-    },{signal:listeners});
-  }
 
   function projectionClick(event) {
     const svg=projection.querySelector('svg'), ctm=svg?.getScreenCTM();
@@ -778,6 +781,7 @@ export function mountProjectionInspector(host,{projection,model,viewer,initialSe
       if (nextDiff&&document.activeElement===choice) updateList();
       present();
     },
+    inspection:()=>ensureData()?data:null,
     getSelection:()=>selection?{...selection}:null,
     setSelection,
     dispose() {

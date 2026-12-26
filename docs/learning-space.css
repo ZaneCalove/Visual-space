@@ -116,6 +116,9 @@
 .seat-art [data-seat-object]:active {cursor:grabbing;}
 .seat-object {position:relative;}
 #app .seat-object [data-seat-reset] {position:absolute;left:0;top:-1.25rem;display:grid;place-items:center;width:35px;height:35px;min-height:0;border-radius:50%;background:#ffffffc9;box-shadow:0 2px 4px #25549109;color:#48658b;border:1px solid #d6e3f5;padding:.45rem;}
+#app .seat-object [data-seat-top] {position:absolute;right:0;top:-1.25rem;display:grid;place-items:center;min-height:35px;border-radius:18px;background:#fffffff2;color:#294e84;border:1px solid #d6e3f5;padding:.27rem .73rem;font-size:.85rem;font-weight:650;line-height:1.2;}
+#app .seat-object [data-seat-top][aria-pressed=true] {background:#2158ba;color:white;border-color:transparent;}
+#app .seat-object [data-seat-top]:hover {border-color:#94b9f0;}
 #app .seat-object [data-seat-reset]:hover {color:#0c53c3;border-color:#94b9f0;}
 #app .seat-object [data-seat-reset] svg {stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .seat-hint {position:absolute;inset:auto 0 -1.55rem;text-align:center; font-size:.85rem;color:#4c6484;}
@@ -191,6 +194,7 @@
   .seat-intro {padding:1rem;gap:.88rem;border-radius:18px;}
   .seat-art {gap:.15rem;margin:.78rem auto 1.14rem;grid-template-columns:1fr 1fr;}
   .seat-art [data-seat-sheet] svg text {font-size:22px;}
+  #app .seat-object [data-seat-top] {min-height:30px;padding:.25rem .55rem;top:-1rem;font-size:.8rem;}
   #app .seat-object [data-seat-reset] {width:30px;height:30px;padding:.38rem;left:0;top:-1rem;}
   #app .seat-copy h1 {font-size:1.84rem;}
   .seat-actions {gap:.25rem 1rem;}
@@ -238,6 +242,8 @@ dialog.seat-loupe::backdrop { background:#08193080; backdrop-filter:blur(4px); }
 .seat-caption { border-radius:18px; background:#f3f8ff; padding:1rem; }
 #app .seat-loupe-body p { color:#243c61; font-size:1rem; line-height:1.62; margin:.7rem 0 0; min-height:8.1em; }
 #app .seat-loupe .seat-track { display:flex; padding-inline:.7rem; }
+#app .seat-loupe [data-loupe-ox]:not([hidden]) {display:inline-block; margin-top:.3rem; font-size:.9rem; font-weight:600; color:#1454b6;}
+#app .seat-loupe [data-loupe-ox][hidden] {display:none;}
 #app .seat-loupe [data-loupe-depth] { min-width:5.4rem; }
 @keyframes vw-trace-projection { from {stroke-dashoffset:42;} to {stroke-dashoffset:0;} }
 @media (prefers-reduced-motion:no-preference) {

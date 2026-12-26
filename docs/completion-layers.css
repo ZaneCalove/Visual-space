@@ -101,6 +101,49 @@
 #app .layer-jumps span {color:#536581; font-size:.8rem;}
 #app .layer-jumps button {min-height:34px; font-size:.82rem; padding:.3rem .56rem;}
 #app .layer-jumps button:disabled {background:#edf1f6; color:#586c86; opacity:.65;}
+#app .layer-switch {display:flex; align-items:center; gap:.7rem; justify-content:space-between;}
+#app .layer-switch [role="group"] {display:flex; gap:.25rem; flex:none; background:#eef3fa; border-radius:12px; padding:4px;}
+#app .layer-switch button {background:transparent; border-color:transparent; min-height:34px; padding:.36rem .64rem;}
+#app .layer-switch button[aria-pressed="true"] {background:white; border-color:#cddbf0; color:#124eab; box-shadow:0 2px 6px #213c6e0e;}
+#app .layer-explorer [hidden] {display:none;}
+#app .layer-graphics .layer-solid {grid-column:1/3; background:linear-gradient(148deg,#f7fbff,#e8f2ff); min-width:0;}
+#app .layer-solid figcaption {justify-content:center; gap:.35rem; padding:0;}
+#app .layer-solid figcaption button {font-size:.82rem; min-height:32px; padding:.28rem .6rem;}
+#app .layer-solid canvas {
+  display:block; width:100%; height:clamp(190px,26cqw,320px); background:transparent;
+  touch-action:none; cursor:grab; border-radius:8px; margin-top:.25rem;
+}
+#app .layer-solid canvas:active {cursor:grabbing;}
+#app .layer-solid .slice-stage {position:relative;}
+#app .layer-solid button[data-slice-zoom] {
+  position:absolute; right:4px; bottom:4px; width:36px; height:36px; min-height:36px; border-radius:50%;
+  padding:0; font-size:1.28rem; font-weight:600; box-shadow:0 2px 6px #213c6e14;
+}
+#app .layer-graphics:has(.layer-solid:not([hidden])) .layer-chosen {display:flex; flex-direction:column;}
+#app .layer-graphics:has(.layer-solid:not([hidden])) .layer-chosen button {margin:auto 0;}
+#app .layer-ray {padding:.76rem .92rem; background:#f5f8fe; margin-top:.55rem; border-radius:12px;}
+#app .layer-ray p {font-size:.85rem;}
+#app .layer-ray > div {display:flex; align-items:center; gap:.65rem; margin:.33rem 0; color:#4f6080; font-size:.82rem;}
+#app .layer-ray [data-ray-track] {display:flex; flex:auto; align-items:center; padding:.5rem 0; height:38px; gap:2px; cursor:pointer;}
+#app .layer-ray i {display:block; flex:1; min-width:0; height:20px; border-radius:3px; background:white; box-shadow:inset 0 0 0 1px #adbfda;}
+#app .layer-ray i.filled {background:#2763c3; box-shadow:none;}
+#app .layer-ray i.selected {height:25px; outline:2px solid #b01152; box-shadow:inset 0 0 0 1px #fff;}
+#app .layer-ray i:hover {outline:2px solid #4679c8;}
+#app .layer-explorer :is([data-ray-track],canvas):focus-visible {outline:3px solid #1b60ca;outline-offset:2px;}
+@container layer (max-width:750px){
+  #app .layer-switch {display:grid; gap:.52rem;}
+  #app .layer-switch button {flex:1;}
+}
+@container layer (max-width:550px){
+  #app .layer-graphics .layer-solid {grid-column:auto;}
+  #app .layer-solid canvas {height:clamp(178px,59cqw,240px);}
+  #app .layer-solid figcaption {display:grid; grid-template-columns:auto 1fr 1fr;}
+  #app .layer-solid figcaption button:not(.layer-canvas) {padding:.24rem .23rem; font-size:clamp(.73rem,3.7cqw,.82rem);}
+  #app .layer-ray {padding:.65rem .56rem;}
+  #app .layer-ray > div {gap:.35rem; font-size:.74rem;}
+  #app .layer-ray [data-ray-track] {gap:1px;}
+  #app .layer-ray i {border-radius:1px;}
+}
 #app .main-content > .page-heading:has(~ .completion-sheet) {margin-bottom:1rem; align-items:center; gap:.64rem;}
 #app .main-content > .page-heading:has(~ .completion-sheet) :is(.eyebrow,p){display:none;}
 #app .main-content > .page-heading:has(~ .completion-sheet) h1 {font-size:clamp(1.5rem,2.3vw,2rem); margin:0; letter-spacing:-.03em;}

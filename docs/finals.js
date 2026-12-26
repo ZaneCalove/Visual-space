@@ -85,7 +85,7 @@ const numbered=entries=>`<ol>${entries.map(entry=>`<li>${escape(entry)}</li>`).j
 const linkTo=(href,label,attrs='')=>`<a href="#${escape(href)}" ${attrs}>${escape(label)}</a>`;
 const chapterAddress=chapter=>`finals/${chapter.id}`;
 const unitAddress=(chapter,unit)=>`${chapterAddress(chapter)}/${unit.id}`;
-const labUrl=href=>typeof href==='string'&&/^#?(course\/|observe\/|workshop(?:\/|$)|lab(?:\/|$)|start(?:\/|$)|learn(?:\/|$)|intersection(?:\/|$)|builder(?:\/|$)|completion(?:\/|$))[a-z0-9?=&_%+./-]*$/i.test(href)?href.replace(/^#/,''):null;
+const labUrl=href=>typeof href==='string'&&/^#?(measure$|course\/|observe\/|workshop(?:\/|$)|lab(?:\/|$)|start(?:\/|$)|learn(?:\/|$)|intersection(?:\/|$)|builder(?:\/|$)|completion(?:\/|$))[a-z0-9?=&_%+./-]*$/i.test(href)?href.replace(/^#/,''):null;
 
 function labLinks(unit){
   const available=(unit.links??[]).filter(link=>labUrl(link.href));

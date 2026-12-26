@@ -1,7 +1,7 @@
 import {ModelViewer} from './engine.js?v=20261130-learning-v21-r2';
 
 const quarterTurn = Math.PI / 2;
-const directions = {
+export const directions = {
   iso: [Math.atan2(2.2, 1.8), .49],
   front: [quarterTurn, 0],
   left: [0, 0],
@@ -29,11 +29,7 @@ function readFaces(geometry) {
   return {faces, diagonal};
 }
 
-function renderFaces(scene, yaw, pitch, zoom, frame) {
-  const {width, height, data} = frame;
-  const depths = new Float32Array(width * height).fill(-Infinity);
-  const planes = new Uint32Array(width * height);
-  const scale = .9 * Math.min(width, height) * zoom / scene.diagonal;
+export function parallelCamera(yaw,pitch,width,height,scale) {
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   const low = Math.cos(pitch), high = Math.sin(pitch);
   const direction = [low * cos, low * sin, high];
@@ -45,7 +41,22 @@ function renderFaces(scene, yaw, pitch, zoom, frame) {
       horizontalDepth * low + z * high,
     ];
   };
-  const shades = [[111, 153, 213], [152, 187, 232], [211, 230, 255]];
+  const unproject = (col,row,depth) => {
+    const u=(col-width/2)/scale,v=(row-height/2)/scale;
+    const along=v*high+depth*low;
+    return [along*cos-u*sin,along*sin+u*cos,depth*high-v*low];
+  };
+  return {project,unproject,direction};
+}
+
+export function renderFaces(scene, yaw, pitch, zoom, frame, camera) {
+  const {width, height, data} = frame;
+  const depths = new Float32Array(width * height).fill(-Infinity);
+  const planes = new Uint32Array(width * height);
+  const scale = .9 * Math.min(width, height) * zoom / scene.diagonal;
+  const {project,direction}=camera??parallelCamera(yaw,pitch,width,height,scale);
+  const shades = scene.shades??[[111, 153, 213], [152, 187, 232], [211, 230, 255]];
+  const edge = scene.edge??[50,83,132];
   for (const face of scene.faces) {
     if (direction[face.axis] * face.sign <= 1e-7) continue;
     const [x, y, z] = project(face.a);
@@ -84,11 +95,12 @@ function renderFaces(scene, yaw, pitch, zoom, frame) {
   for (let i = 0; i < planes.length; i++) {
     const id = planes[i];
     if (id && (id !== planes[i - 1] || id !== planes[i + 1] || id !== planes[i - width] || id !== planes[i + width])) {
-      data[i * 4] = 50;
-      data[i * 4 + 1] = 83;
-      data[i * 4 + 2] = 132;
+      data[i * 4] = edge[0];
+      data[i * 4 + 1] = edge[1];
+      data[i * 4 + 2] = edge[2];
     }
   }
+  return depths;
 }
 
 function mountCanvasViewer(host, model) {

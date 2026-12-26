@@ -212,7 +212,7 @@ export const finalsCombinations = [{
         {wrong: '两个外轮廓都对，就直接采用唯一立体和唯一内部线。', fix: '核对给出的虚线、中心线和可见边，区分题图能确定的结构与仍可变化的内部结构。'},
       ],
       checks: ['能无提示说出补任一视图的两项坐标来源。', '能指出例 4-5 的前后分层和例 4-6 的去料顺序各消除了哪类歧义。'],
-      links: [{label: '两视图补全工作台', href: '#completion'}, {label: '补图与立体反建讲义', href: '#course/missing-view'}],
+      links: [{label:'逐层还原支座，补出左视图',href:'#completion/example/left'}, {label: '两视图补全工作台', href: '#completion'}, {label: '补图与立体反建讲义', href: '#course/missing-view'}],
     },
     {
       id: 'recover-drawing-lines',

@@ -1,5 +1,6 @@
 import {VIEW_AXES,VIEW_NAMES} from './completion-core.js?v=20261130-learning-v22';
 import {analyzeLayers,displayCell,oppositeCandidate,traceCell,withOpposite} from './completion-layers.js';
+import {mountSlice} from './completion-slice.js';
 
 const axes={
   z:['同一高度','从下往上','高平齐','看主视和左视中同一高度的两条横带。左右范围和前后范围交叉的地方，才可能有材料。'],
@@ -91,7 +92,13 @@ function markup(study){
   return `<details class="layer-explorer">
     <summary>逐层看还原<span>在${VIEW_NAMES[study.key]}上点一格，判断它能否留空</span></summary>
     <div class="layer-content">
-      <p class="layer-intro"><strong>${rule}</strong>${tip}</p>
+      <div class="layer-switch">
+        <p class="layer-intro"><strong>${rule}</strong>${tip}</p>
+        <div role="group" aria-label="观察同一层的方式">
+          <button type="button" data-layer-context="views">已知两图</button>
+          <button type="button" data-layer-context="solid">立体分层</button>
+        </div>
+      </div>
       <div class="layer-nav">
         <div><strong>${dimension}</strong><span>${direction}</span></div>
         <div class="layer-scan"><button type="button" data-layer-back aria-label="上一层">−</button>
@@ -102,10 +109,27 @@ function markup(study){
       </div>
       <div class="layer-graphics" style="--layer-cols:${mostColumns};--layer-rows:${mostRows}">
         <div class="layer-source">${study.known.map(figure).join('')}</div>
+        <figure class="layer-solid" hidden>
+          <figcaption>
+            <button type="button" data-slice-camera="iso">立体</button>
+            <button type="button" data-slice-camera="axis">正对${VIEW_NAMES[study.key]}</button>
+            <button type="button" data-slice-overlay>淡显整体</button>
+          </figcaption>
+          <div class="slice-stage">
+            <canvas tabindex="0" role="img" title="拖动旋转，点蓝色切层选格，按 Home 复位"></canvas>
+            <button type="button" data-slice-zoom aria-label="放大选中格">＋</button>
+          </div>
+        </figure>
         <figure class="layer-chosen">
           <figcaption>${VIEW_NAMES[study.key]} <span>点选网格</span></figcaption>
           <button type="button" class="layer-canvas" data-layer-target title="点选位置或按方向键移动红框"></button>
         </figure>
+      </div>
+      <div class="layer-ray" hidden>
+        <p>拖动旋转，点蓝色切层或${VIEW_NAMES[study.key]}网格选格。红块表示本层有材料，空框表示本层留空。</p>
+        <div><span>沿红线</span><div data-ray-track role="slider" tabindex="0" aria-label="沿投射线逐层查看，方向键换层" aria-valuemin="1" aria-valuemax="${study.bands.length}"></div>
+        <span>${direction}</span></div>
+        <p data-ray-text></p>
       </div>
       <div class="layer-views" role="group" aria-label="第三视图显示方式">
         <button type="button" data-layer-mode="stack">本层与全部层</button>
@@ -140,10 +164,45 @@ export function mountLayerPanel(host,doc,inferred,chosen,{state,onAlternate,show
   const prev=one('[data-layer-back]'),next=one('[data-layer-next]'),play=one('[data-layer-play]');
   const locate=one('[data-layer-locate]'),toggle=one('[data-layer-toggle]');
   const status=one('[data-layer-status]'),verdict=one('[data-layer-verdict]');
+  const source=one('.layer-source'),solid=one('.layer-solid'),ray=one('.layer-ray'),track=one('[data-ray-track]');
+  const switches=host.querySelectorAll('[data-layer-context]');
   let s=clamp(state?.s??study.start,bands.length);
   let cell=traceCell(study,state?.k)??traceCell(study,study.first);
   let certainty=Boolean(state?.certainty),timer;
-  const read=()=>({s,k:cell.k,certainty,open:details.open});
+  let spatial=Boolean(state?.spatial),slice=null;
+  const read=()=>({s,k:cell.k,certainty,open:details.open,spatial,pose:slice?.read()??state?.pose});
+  for(const button of switches)button.addEventListener('click',()=>{
+    spatial=button.dataset.layerContext==='solid';render();
+  });
+  function jump(index){
+    stop();s=clamp(index,bands.length);render();
+  }
+  track.addEventListener('click',e=>{
+    const box=track.getBoundingClientRect();
+    if(box.width)jump(Math.floor((e.clientX-box.left)/box.width*bands.length));
+  });
+  track.addEventListener('keydown',e=>{
+    const keys={Home:0,End:bands.length-1,ArrowLeft:s-1,ArrowDown:s-1,ArrowRight:s+1,ArrowUp:s+1};
+    if(!Object.hasOwn(keys,e.key)||e.altKey||e.metaKey||e.ctrlKey)return;
+    e.preventDefault();e.stopPropagation();jump(keys[e.key]);
+  });
+  function drawSlice(){
+    slice??=mountSlice(solid,study,doc.size,{
+      state:state?.pose,onMove:stop,
+      onPick:k=>{stop();cell=traceCell(study,k);render();}
+    });
+    slice.show(cell,s);
+    track.innerHTML=bands.map(({material,s:i})=>
+      `<i aria-hidden="true" class="${material[cell.k]?'filled':''}${i===s?' selected':''}" title="第 ${i+1} 层${material[cell.k]?'有材料':'为空'}"></i>`).join('');
+    const count=cell.solid.length;
+    const occupancy=bands[s].material[cell.k]?'有材料':'为空';
+    track.setAttribute('aria-valuenow',String(s+1));
+    track.setAttribute('aria-valuetext',`第 ${s+1} 层${occupancy}，共 ${count} 层有材料`);
+    const hint=count===0?'整条线都空着，所以第三视图这一格为空。':
+      count===1?'只有一层有材料，这一格也会留下投影。':
+      `有 ${count} 层在这里叠加。仅看第三视图，少一层仍有投影。`;
+    one('[data-ray-text]').textContent='点色带换层，蓝色表示有材料。'+hint;
+  }
   const groups={required:[],optional:[],outside:[]};
   study.possible.forEach((bit,k)=>groups[bit?(study.required[k]?'required':'optional'):'outside'].push(k));
   for(const button of host.querySelectorAll('[data-layer-find]')){
@@ -174,7 +233,11 @@ export function mountLayerPanel(host,doc,inferred,chosen,{state,onAlternate,show
     prev.disabled=s===0;
     next.disabled=s===bands.length-1;
     play.disabled=bands.length<2;
-    for(const name of study.known)one('[data-layer-known="'+name+'"]').innerHTML=knownDiagram(study,name,cell,s);
+    source.hidden=spatial;
+    ray.hidden=solid.hidden=!spatial;
+    for(const button of switches)button.setAttribute('aria-pressed',String(spatial===(button.dataset.layerContext==='solid')));
+    if(spatial)drawSlice();
+    else for(const name of study.known)one('[data-layer-known="'+name+'"]').innerHTML=knownDiagram(study,name,cell,s);
     surface.innerHTML=targetDiagram(study,cell,s,certainty);
     const {title,logic,here}=explainCell(study,cell,s);
     const address=`从左数第 ${x+1} 列，从上数第 ${y+1} 行`;
@@ -209,9 +272,9 @@ export function mountLayerPanel(host,doc,inferred,chosen,{state,onAlternate,show
     s=relevant.find(value=>value>s)??relevant[0];
     render();
   }
-  slider.addEventListener('input',()=>{stop();s=slider.valueAsNumber-1;render();});
-  prev.addEventListener('click',()=>{stop();s=clamp(s-1,bands.length);render();});
-  next.addEventListener('click',()=>{stop();s=clamp(s+1,bands.length);render();});
+  slider.addEventListener('input',()=>jump(slider.valueAsNumber-1));
+  prev.addEventListener('click',()=>jump(s-1));
+  next.addEventListener('click',()=>jump(s+1));
   play.addEventListener('click',()=>{
     if(timer){stop();return;}
     if(s===bands.length-1)s=0;
@@ -259,5 +322,5 @@ export function mountLayerPanel(host,doc,inferred,chosen,{state,onAlternate,show
     render();
     if(state.refocus)toggle.focus({preventScroll:true});
   }
-  return {read,dispose:stop};
+  return {read,dispose(){stop();slice?.dispose();}};
 }

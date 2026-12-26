@@ -22,6 +22,7 @@ export function quickLessonIndex(address){
 const entries=[
   ['home','首页台阶座实验','拖动台阶座，改变盲槽和通孔，看虚线在哪里出现。','同形异体 同轮廓 盲槽 台阶座 方槽 通孔'],
   ['start','三视图入门','从观察方向开始，用开槽体一步步学会三视图。','新手 初学者 零基础 投影入门'],
+  ['measure','实长与倾角','在斜面体上选两点，分步画直角三角形，看同一条线在三幅图中有多长。','量长度 斜棱 量距 测距 坐标差 直角三角形法 投影长 AB 倾斜角 度量 积聚 侧平线'],
   ['lab','投影实验室','转动立体，播放三视图生成动画，追踪点、棱线和面。','三维模型 放大 3D 隐藏线 视角 导入模型 STL OBJ JSON'],
   ['completion/example','两视图补全 · 台阶座示例','直接打开示例图，对照三个候选立体和补出的俯视图。','两视图 一图多解 反推 候选立体 补第三视图'],
   ['completion/example/left','薄底支座 · 补左视图','已知主视图与俯视图，按同一列逐层还原，分辨薄底和高台。','补左视图 逐层观察 主俯视图 两视图例子 长对正'],
@@ -121,7 +122,8 @@ const meanings=[
   [/(?:圆锥|球).*[切截]|[切截].*(?:圆锥|球)/,'截交线','workshop/contour','cone-sphere-section','auxiliary-sections?section=concepts&item=concept-2'],
   [/(?:棱锥|棱柱).*[切截]|[切截].*(?:棱锥|棱柱)/,'截交线','workshop/contour','polyhedron-section'],
   [/直线.*平面|平面.*直线|线面相交/,'线面相交','course/point-line-plane?lab=line-plane&section=experiments','plane-elements-and-points'],
-  [/实长|定比性|直线的投影/,'直线的位置','course/point-line-plane?lab=linked-line&section=experiments','line-position-projection'],
+  [/实长|倾角|直角三角形|测距|两点距|量长度|投影长|斜棱/,'直线的位置','measure','line-position-projection'],
+  [/定比性|直线的投影/,'直线的位置','course/point-line-plane?lab=linked-line&section=experiments','line-position-projection'],
   [/积聚性|面上取点|平面上.*点/,'平面的投影','course/point-line-plane?lab=linked-plane&section=experiments','plane-elements-and-points'],
   [/圆柱.*[切截]|[切截].*圆柱|截交|截平面/,'截交线','workshop/contour','cylinder-section'],
   [/剖视|断面|全剖|半剖|剖面/,'剖视图','workshop/expression'],
@@ -131,7 +133,7 @@ const meanings=[
   [/尺寸|标注/,'尺寸标注','workshop/sheet','dimension-notation'],
   [/备份|恢复.*记录|换(站|设备|手机|电脑)/,'备份','progress'],
 ];
-export const exampleQueries=['OX 轴上下','长对正','怎么看虚线','补第三视图','圆柱斜切','相贯线','图 4-10'];
+export const exampleQueries=['OX 轴上下','长对正','怎么看虚线','补第三视图','圆柱斜切','相贯线','实长与倾角','图 4-10'];
 export const groupNames={all:'全部',tools:'工具与实验',course:'课程讲义',finals:'期末备考',pins:'我的收藏'};
 function unique(items){
   const set=new Map();

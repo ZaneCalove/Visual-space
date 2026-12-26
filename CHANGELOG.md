@@ -2,6 +2,13 @@
 
 此处记录会影响学习者和维护者的变化。网站底部的「关于与反馈」显示当前提交编号，可与[发布历史](https://github.com/ZaneCalove/Visual-space/actions/workflows/check.yml)对照。
 
+## 2026-12-27 · 实长与倾角、立体分层和 OX 读数
+
+- [实长与倾角](https://zanecalove.github.io/Visual-space/#measure)用课件中的侧平线演示直角三角形法。可以在立体和三视图上选点，拆开重影，输入坐标，播放作图并下载 SVG。投影实验室可用当前模型测量或直接选一条实体棱。
+- [立体分层](https://zanecalove.github.io/Visual-space/#completion/example/left)把选中的网格、切层与投射线连起来，支持旋转、正对缺失视图、放大和逐层查看。对照体与画板保留当前观察位置。
+- [OX 读数](https://zanecalove.github.io/Visual-space/#lab/intro/ox)去掉视图之间的留白，直接显示上方的高度和下方的前后距离。台阶座增加俯看，修正贯穿孔从高处看仍有底色的问题。
+- 全站搜索、首页和第 2 至 4 章的相关课件增加实验入口。[图解上手指南](./handbook/START.md)补充操作与精度边界。
+
 ## 2026-12-21 · 台阶座实验、逐层还原与学习收藏
 
 - [首页台阶座](https://zanecalove.github.io/Visual-space/#home/seat/3)可旋转、挖盲槽、打通孔。放大三视图，跟随同一个角点理解三等关系、OX 轴和虚实线，再带着当前槽深进入实验室。

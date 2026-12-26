@@ -126,7 +126,24 @@ export class ModelViewer{
  }
  view(which){const t=this.controls.target.clone(),d=this.size*4;this.camera.up.set(0,0,1);if(which==='front')this.camera.position.copy(t).add(V(0,d,.0001));else if(which==='top'){this.camera.up.set(0,-1,0);this.camera.position.copy(t).add(V(0,0,d));}else if(which==='left')this.camera.position.copy(t).add(V(d,0,.0001));else this.camera.position.copy(this.defaultPosition);this.camera.lookAt(t);this.controls.update();}
  reset(){this.camera.up.set(0,0,1);this.controls.reset();this.auto=false;}
- point(p){if(p&&this.marker){this.marker.position.set(p.x-this.d.l/2,p.y-this.d.w/2,p.z);return;}if(this.marker){this.scene.remove(this.marker);this.marker.geometry.dispose();this.marker.material.dispose();}if(!p)return;this.marker=new THREE.Mesh(new THREE.SphereGeometry(this.study?this.size*.021:.07,16,12),new THREE.MeshBasicMaterial({color:this.study?0xbb205f:0xc97444,depthTest:false}));this.marker.position.set(p.x-this.d.l/2,p.y-this.d.w/2,p.z);this.marker.renderOrder=10;this.scene.add(this.marker);}
+ point(p){
+   if(!p){
+     if(this.marker){
+       this.scene.remove(this.marker);
+       this.marker.geometry.dispose();
+       this.marker.material.dispose();
+       this.marker=null;
+     }
+     return;
+   }
+   if(!this.marker){
+     this.marker=new THREE.Mesh(new THREE.SphereGeometry(this.study?this.size*.021:.07,16,12),
+       new THREE.MeshBasicMaterial({color:this.study?0xbb205f:0xc97444,depthTest:false}));
+     this.marker.renderOrder=10;
+     this.scene.add(this.marker);
+   }
+   this.marker.position.set(p.x-this.d.l/2,p.y-this.d.w/2,p.z);
+ }
  wire(on){this.mesh.material.wireframe=on;this.mesh.material.opacity=on?.15:1;this.mesh.material.transparent=on;}
  animate(){if(this.disposed)return;this.frame=requestAnimationFrame(()=>this.animate());if(this.visible===false)return;this.controls.autoRotate=this.auto;this.controls.autoRotateSpeed=1.4;this.controls.update();this.renderer.render(this.scene,this.camera);}
  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);this.resizeObserver.disconnect();this.visibilityObserver?.disconnect();this.controls.dispose();this.scene.traverse(o=>{o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();});this.renderer.dispose();this.renderer.domElement.remove();}
@@ -156,7 +173,58 @@ export function getProjectionData(model){
  g.dispose();model.projections=data;return data;
 }
 const fmt=n=>Number(n.toFixed(2));
+// This sheet is drawn in a single coordinate frame. The ordinary drawing
+// separates its views for readability, but that margin is never a distance
+// to the projection axis. Here the zero planes actually meet on OX.
+function readAxisProjection(data,model,point,hidden){
+ const {l,w,h}=model.projectionFrame??data.d;
+ const scale=Math.min(185/l,122/h,125/w),ox=305,oy=201;
+ const px=ox-point.x*scale,upper=oy-point.z*scale,lower=oy+point.y*scale,side=ox+point.y*scale;
+ const orange='#ab4405',blue='#075db5',ink='#1e365b',purple='#563fb3';
+ const label=(x,y,word,color=ink,anchor='middle',size=19)=>
+   `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" stroke="white" stroke-width="4" paint-order="stroke" font-weight="650" text-anchor="${anchor}">${word}</text>`;
+ const dot=(x,y,color)=>`<circle cx="${x}" cy="${y}" r="5" fill="${color}" stroke="white" stroke-width="1.6"/>`;
+ const outlines=['front','top','left'].map(key=>{
+   const lines=drawingLinework(data.views[key]);
+   return [false,true].map(visible=>{
+     if(!hidden&&!visible)return '';
+     const path=lines.filter(segment=>segment.visible===visible).map(({a,b})=>
+       `M${fmt(ox+a[0]*scale)} ${fmt(oy+a[1]*scale)}L${fmt(ox+b[0]*scale)} ${fmt(oy+b[1]*scale)}`).join('');
+     return `<path d="${path}" stroke="${visible?'#8299b6':'#b29480'}" stroke-width="${visible?1.8:1.3}" ${visible?'':'stroke-dasharray="5 4"'}/>`;
+   }).join('');
+ }).join('');
+ const millimeters=Number.isFinite(model.mmPerUnit)&&model.mmPerUnit>0;
+ const reading=n=>Number((n*(millimeters?model.mmPerUnit:1)).toFixed(3));
+ const height=reading(point.z),width=reading(point.y);
+ const bar=(y,color,axis)=>`<g data-ox-distance="${axis}" stroke="${color}">
+   <path d="M${px} ${oy}V${y}" stroke-width="3.2"/>
+   <path d="M90 ${oy}V${y} M83 ${y}H97" stroke-width="2.5"/>
+   <path d="M90 ${y}H${px}" stroke-dasharray="4 4" stroke-width="1.4"/></g>`;
+ return `<svg viewBox="0 0 560 405" role="img" fill="none" data-projection-scale="${scale}" data-projection-ox="${ox}" data-projection-oy="${oy}" data-projection-gap="0" data-projection-hidden="${hidden}"
+   aria-label="沿 OX 读数。主视图高度 Z 为 ${height}，俯视图前后距离 Y 为 ${width}。${millimeters?'单位为毫米。':''}">
+   <path d="M90 64H${ox}V${oy}H90Z" fill="#fff8ef"/><path d="M90 ${oy}H${ox}V343H90Z" fill="#eff7ff"/>
+   <path d="M${ox} 46V355 M${ox} ${oy}l138 138" stroke="#9eb2cf" stroke-width="1.2" stroke-dasharray="5 5"/>
+   ${outlines}
+   <g data-projection-rule="ox" pointer-events="none">
+     <path d="M${ox} ${oy}H22 M32 ${oy-6}L22 ${oy}L32 ${oy+6}" stroke="${purple}" stroke-width="2.6"/>
+     <path d="M${ox} ${oy}H518" stroke="#6a80a4" stroke-dasharray="5 4"/>
+     <path d="M${px} ${upper}H${side}" stroke="${orange}" stroke-width="1.6" stroke-dasharray="5 4"/>
+     <path d="M${px} ${lower}H${side}V${upper}" stroke="${blue}" stroke-width="1.6" stroke-dasharray="5 4"/>
+     ${bar(upper,orange,'z')}${bar(lower,blue,'y')}
+     ${dot(px,upper,orange)}${dot(px,lower,blue)}${dot(side,upper,ink)}
+     ${label(20,190,'X',purple)}${label(ox+12,oy+23,'O',purple)}
+     ${label(195,44,'主视图')}${label(195,377,'俯视图')}${label(378,44,'左视图')}
+     ${label(px-8,upper-10,'a′',orange,'end',21)}${label(px-8,lower+22,'a',blue,'end',21)}${label(side+9,upper-10,'a″',ink,'start',21)}
+     ${label(44,112,'高度 Z',orange,'middle',17)}${label(44,139,height,orange)}
+     ${label(44,267,'宽度 Y',blue,'middle',17)}${label(44,294,width,blue)}
+     ${millimeters?label(487,45,'单位 mm',ink,'middle',16):''}
+     ${label(450,363,'45°',ink,'middle',16)}
+   </g>
+ </svg>`;
+}
 export function projectionSVG(model,opts={}){const data=getProjectionData(model),{l,w,h}=data.d;
+ if(opts.study&&opts.relation==='ox'&&opts.guides!==false&&opts.point&&(opts.stage??4)===4&&!opts.hide)
+   return readAxisProjection(data,model,opts.point,opts.hidden!==false);
  const frame=model.projectionFrame;
  const bounds=frame??data.d;
  const s=Math.min(220/bounds.l,139/bounds.h,140/bounds.w),ox=frame?280:330,oy=216,gap=frame?0:24;

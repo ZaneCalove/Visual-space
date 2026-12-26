@@ -6,6 +6,7 @@ export const labRelations=[
   ['length','长对正','主视图 ↔ 俯视图','↕','X','a′ 和 a 共用同一个 X，沿竖直线对正。X 增大时，两点一起向左。'],
   ['height','高平齐','主视图 ↔ 左视图','↔','Z','a′ 和 a″ 共用同一个 Z，沿水平线平齐。Z 增大时，两点一起向上。'],
   ['width','宽相等','俯视图 ↔ 左视图','⌁','Y','a 和 a″ 共用同一个 Y。沿 45° 线转向，Y 增大时，a 向下，a″ 向右。'],
+  ['ox','OX 读数','上量高 · 下量宽','↨','YZ',''],
 ];
 const component={x:'l',y:'w',z:'h'};
 const fmt=n=>String(Number(n.toFixed(3)));
@@ -21,8 +22,14 @@ export function moveLabPoint(p,d,key,step){
   if(!Object.hasOwn(component,key)||!Number.isFinite(step))return p;
   return {...p,[key]:Math.min(1000,Math.max(0,step))*d[component[key]]/1000};
 }
+export function oxExplanation(values){
+  const y=values.find(row=>row.key==='y'),z=values.find(row=>row.key==='z');
+  const up=z.position?'从 OX 向上量到 a′':'a′ 落在 OX 上';
+  const down=y.position?'从 OX 向下量到 a':'a 落在 OX 上';
+  return `${up}，高度 Z = ${z.value}。${down}，前后距离 Y = ${y.value}。这里已去掉三幅图之间的排版留白。`;
+}
 export function labPointControls(){
-  return `<section class="lab-correspondence" aria-label="三等关系对照">
+  return `<section class="lab-correspondence" aria-label="三等关系与 OX 轴对照">
     <div class="rule-strip" role="group" aria-label="在当前三视图突出显示一条投影关系">
       ${labRelations.map(([id,title,pair,arrow])=>`<button type="button" class="rule-item" data-lab-rule="${id}" aria-pressed="false"><span class="rule-symbol" aria-hidden="true">${arrow}</span><span><b>${title}</b><small>${pair}</small></span></button>`).join('')}
     </div>
@@ -44,7 +51,10 @@ export function updateLabPointControls(root,{point,dimensions,mmPerUnit,locked,s
   sliders.hidden=!shown||locked;
   const values=shown?labPointTable(point,dimensions,mmPerUnit):[];
   const reading=active&&shown?values.find(v=>v.key===active[4].toLowerCase()):null;
-  root.querySelector('[data-rule-explanation]').textContent=reading?
+  const lesson=root.querySelector('.lab-trace-caption a');
+  lesson.href=rule==='ox'?'#learn/1':'#learn/0';
+  lesson.textContent=rule==='ox'?'查看 OX 轴与方位':'查看三等关系图解';
+  root.querySelector('[data-rule-explanation]').textContent=shown&&rule==='ox'?oxExplanation(values):reading?
     active[5]+' 当前 '+active[4]+' = '+reading.value+'。':
     shown?'点上方任意一项，在当前图上跟踪 A 的一对投影。':'点上方任意一项，直接在模型和三视图中标出 A 点。';
   if(sliders.hidden)return;
@@ -53,7 +63,7 @@ export function updateLabPointControls(root,{point,dimensions,mmPerUnit,locked,s
     input.value=String(position);
     input.setAttribute('aria-valuetext',value);
     input.closest('label').querySelector('output').value=value;
-    input.closest('label').classList.toggle('active',key===reading?.key);
+    input.closest('label').classList.toggle('active',rule==='ox'?key!=='x':key===reading?.key);
   }
 }
 export function labButtons(){

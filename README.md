@@ -10,6 +10,12 @@
 
 先打开[挖槽实验](https://zanecalove.github.io/Visual-space/#home/seat/3)，把槽深从 3 格拖到 4 格，再拖到 5 格。俯视图里的方框一直没变，主视图里却先多出一条虚线，随后又消失了。点「放大看图解」跟着 A 点对齐三幅图，再点「在实验室观察」，用刚才的槽深[继续转动模型](https://zanecalove.github.io/Visual-space/#lab/seat/3)。
 
+### 同一条斜棱，怎么会量出三个长度？
+
+[实长与倾角](https://zanecalove.github.io/Visual-space/#measure)把期末备考第 2 章的例题放到斜面体上。主视图里量出 5 mm，俯视图里量出 12 mm，左视图里量出 13 mm。点「播放作图」，看怎样把少掉的高度补回来。还可以在[投影实验室](https://zanecalove.github.io/Visual-space/#lab)里用自己的模型选点测量。
+
+[![用俯视图投影长 12 mm 和高度差 5 mm 作直角三角形，得到实长 13 mm](./handbook/measure.svg)](https://zanecalove.github.io/Visual-space/#measure)
+
 ### 反过来，从两幅图猜立体
 
 **[直接打开两视图示例](https://zanecalove.github.io/Visual-space/#completion/example)**　·　[在原站打开同一示例](https://visual-workshop.supermaple9.chatgpt.site/#completion/example)　·　[下载示例材料](./examples/)
